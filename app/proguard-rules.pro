@@ -32,3 +32,7 @@
 -keep class androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner { *; }
 -keep class androidx.navigation3.ui.** { *; }
 -keep class androidx.navigation3.runtime.** { *; }
+
+# VELA-FIX-032: navigation-compose event dispatchers are looked up reflectively.
+-keep class androidx.navigationevent.** { *; }
+-keep class androidx.navigationevent.compose.** { *; }

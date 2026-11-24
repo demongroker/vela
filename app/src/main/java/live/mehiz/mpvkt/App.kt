@@ -9,6 +9,7 @@ import live.mehiz.mpvkt.di.PreferencesModule
 import live.mehiz.mpvkt.di.ViewModelModule
 import live.mehiz.mpvkt.presentation.crash.CrashActivity
 import live.mehiz.mpvkt.presentation.crash.GlobalExceptionHandler
+import live.mehiz.mpvkt.presentation.startup.StartupLog
 import org.koin.android.ext.koin.androidContext
 import org.koin.androix.startup.KoinStartup
 import org.koin.core.annotation.KoinExperimentalAPI
@@ -18,7 +19,10 @@ import org.koin.dsl.koinConfiguration
 class App : Application(), KoinStartup {
   override fun onCreate() {
     super.onCreate()
+    StartupLog.attach(applicationContext)
+    StartupLog.step("App onCreate start")
     Thread.setDefaultUncaughtExceptionHandler(GlobalExceptionHandler(applicationContext, CrashActivity::class.java))
+    StartupLog.step("App onCreate end")
   }
 
   override fun onKoinStartup() = koinConfiguration {

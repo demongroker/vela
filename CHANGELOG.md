@@ -2,6 +2,36 @@
 
 Newest first. Each entry describes one reviewable step.
 
+## 0.1.34
+
+### Fixed — blank first frame
+
+- **The navigation pair was never wrong.** The published POM of `navigation3-ui 1.0.0-alpha06`
+  depends on `androidx.navigationevent:navigationevent-compose:1.0.0-alpha05`, so the forced pin
+  is exactly what the library was compiled against. Verified against Google Maven rather than
+  assumed, and left in place.
+- **The 0.1.26 toolchain bump left KSP behind.** Kotlin went `2.2.20` -> `2.4.21` while `ksp`
+  stayed at `2.2.20-2.0.3`, and the Compose compiler plugin follows the Kotlin version, so the
+  compiler that generated every composable was from a different toolchain than the annotation
+  processor and the Compose runtime. Kotlin is back to `2.2.20`: Kotlin, KSP, the Compose
+  compiler and the serialization plugin are one consistent set again, matched to the Compose BOM.
+- `kotlinx-serialization` returned to `1.9.0` (the 0.1.25 pairing); 1.13.0 pulled `kotlin-stdlib`
+  2.4.10, which is newer than the realigned compiler and not resolvable here.
+- R8 stays off (`isMinifyEnabled = false`); this was never a minify-only bug.
+
+### Added — startup safety net
+
+- Every launch writes `filesDir/startup.log`: App onCreate start/end, MainActivity onCreate,
+  setContent returned, first frame drawn. Also mirrored into an in-memory ring so the fallback
+  screen can show it even if the file write failed.
+- A global uncaught-exception handler already existed; it now records the fault in that log too.
+- No first frame within **5 s** -> a **Vela** notification ("Vela is still starting") with the
+  log one tap away.
+- No first frame within **8 s** -> a plain framework-View screen replaces the Compose tree:
+  last exception, the log tail in a scroll view, and a **Copy log** button. Built with
+  `TextView`/`Button`, deliberately not Compose, so it renders even when composition is what
+  broke.
+
 ## 0.1.31
 
 ### Fixed — blank first frame / launch `NoSuchMethodError`

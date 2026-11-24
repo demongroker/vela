@@ -21,8 +21,8 @@ android {
     applicationId = "app.vela.player"
     minSdk = 23
     targetSdk = 36
-    versionCode = 3700
-    versionName = "0.1.33"
+    versionCode = 38
+    versionName = "0.1.34"
 
     vectorDrawables {
       useSupportLibrary = true
@@ -145,6 +145,11 @@ configurations.all {
   resolutionStrategy {
     force("androidx.navigationevent:navigationevent-compose:1.0.0-alpha05")
     force("androidx.navigationevent:navigationevent:1.0.0-alpha05")
+    // Realigned toolchain: one stdlib version everywhere, matching Kotlin 2.2.20.
+    // Prevents transitive libraries from dragging in a newer, uncached stdlib.
+    force("org.jetbrains.kotlin:kotlin-stdlib:2.2.20")
+    force("org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.20")
+    force("org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.2.20")
   }
 }
 

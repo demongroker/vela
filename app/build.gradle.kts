@@ -21,8 +21,8 @@ android {
     applicationId = "app.vela.player"
     minSdk = 23
     targetSdk = 36
-    versionCode = 3690
-    versionName = "0.1.32"
+    versionCode = 3700
+    versionName = "0.1.33"
 
     vectorDrawables {
       useSupportLibrary = true
@@ -62,7 +62,7 @@ android {
       if (relSigning.storeFile != null) {
         signingConfig = relSigning
       }
-      isMinifyEnabled = true
+      isMinifyEnabled = false
       isShrinkResources = false
       proguardFiles(
         getDefaultProguardFile("proguard-android-optimize.txt"),

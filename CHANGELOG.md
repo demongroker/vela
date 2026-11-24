@@ -1,6 +1,9 @@
-# Vela changelog
+## 0.1.35
 
-Newest first. Each entry describes one reviewable step.
+### Changed
+- New bold adaptive launcher icon: white sail on a purple-to-magenta gradient, with
+  monochrome layer (Android 13+ themed icons); legacy WebP mipmaps replaced by PNGs of
+  the same new art.
 
 ## 0.1.34
 

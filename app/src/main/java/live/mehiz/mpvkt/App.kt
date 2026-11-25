@@ -21,6 +21,7 @@ class App : Application(), KoinStartup {
   override fun onCreate() {
     super.onCreate()
     try {
+      StartupWatchdog.arm(applicationContext)
       StartupLog.attach(applicationContext)
       StartupLog.step("Application onCreate")
       Thread.setDefaultUncaughtExceptionHandler(GlobalExceptionHandler(applicationContext))

@@ -35,9 +35,10 @@ object StartupWatchdog {
     Thread(r, "vela-startup-watch").apply { isDaemon = true }
   }
   private val firstFrame = AtomicBoolean(false)
+  private val armed = AtomicBoolean(false)
 
   fun markFirstFrame() {
-    firstFrame.set(true)
+    if (firstFrame.compareAndSet(false, true)) StartupLog.step("first frame drawn")
   }
 
   fun hasFirstFrame(): Boolean = firstFrame.get()
@@ -47,7 +48,9 @@ object StartupWatchdog {
   /** Pure text so the exact crash message is assertable in a JVM test. */
   fun blankScreenMessage(lastStage: String): String = "VELA_BLANK_SCREEN: last stage = $lastStage"
 
-  fun scheduleFallback(context: Context, onFallback: () -> Unit = {}) {
+  /** Arm once per process, from Application.onCreate, before any Activity or Compose work. */
+  fun arm(context: Context) {
+    if (!armed.compareAndSet(false, true)) return
     val app = context.applicationContext
     val mainResponded = AtomicBoolean(false)
     Handler(Looper.getMainLooper()).post { mainResponded.set(true) }

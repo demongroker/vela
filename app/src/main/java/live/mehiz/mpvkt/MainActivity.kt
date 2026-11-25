@@ -1,7 +1,6 @@
 package live.mehiz.mpvkt
 
 import android.os.Bundle
-import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -15,10 +14,13 @@ import androidx.compose.animation.slideIn
 import androidx.compose.animation.slideOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.toArgb
@@ -45,8 +47,6 @@ class MainActivity : ComponentActivity() {
 
   private val appearancePreferences by inject<AppearancePreferences>()
 
-  private var firstFrameLogged = false
-
   override fun onCreate(savedInstanceState: Bundle?) {
     try {
       super.onCreate(savedInstanceState)
@@ -65,33 +65,22 @@ class MainActivity : ComponentActivity() {
           darkScrim = Color.White.toArgb(),
         ) { dark == DarkMode.Dark || (dark == DarkMode.System && isSystemInDarkTheme) },
       )
-      MpvKtTheme { Surface { Navigator() } }
+      MpvKtTheme {
+        Surface(
+          modifier = Modifier.fillMaxSize().drawWithContent {
+            drawContent()
+            StartupWatchdog.markFirstFrame()
+          },
+        ) { Navigator() }
+      }
     }
       StartupLog.step("Compose setContent returned")
-      logFirstFrame()
-      StartupWatchdog.scheduleFallback(this)
     } catch (t: Throwable) {
       // The launcher itself shows the plain-View fallback, so a failure in Application or in
       // Compose setup still leaves a visible, copyable error instead of a blank screen.
       StartupLog.fault("MainActivity startup threw: ${StartupWatchdog.describe(t)}")
       runCatching { setContentView(StartupWatchdog.fallbackView(this)) }
     }
-  }
-
-  /** A pre-draw pass on the decor view is the closest available signal that a frame really drew. */
-  private fun logFirstFrame() {
-    window.decorView.viewTreeObserver.addOnPreDrawListener(
-      object : ViewTreeObserver.OnPreDrawListener {
-        override fun onPreDraw(): Boolean {
-          if (!firstFrameLogged) {
-            firstFrameLogged = true
-            StartupWatchdog.markFirstFrame()
-            StartupLog.step("first frame drawn")
-          }
-          return true
-        }
-      },
-    )
   }
 
   @Composable

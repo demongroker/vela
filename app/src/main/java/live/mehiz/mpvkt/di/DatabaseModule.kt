@@ -12,14 +12,17 @@ import live.mehiz.mpvkt.domain.resume.repository.ResumeRepository
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
+import live.mehiz.mpvkt.presentation.startup.StartupLog
 import org.koin.dsl.module
 
 val DatabaseModule = module {
   single<MpvKtDatabase> {
-    Room
+    val db = Room
       .databaseBuilder(androidContext(), MpvKtDatabase::class.java, "mpvKt.db")
       .addMigrations(migrations = Migrations)
       .build()
+    StartupLog.step("DB open")
+    db
   }
 
   singleOf(::CustomButtonRepositoryImpl).bind(CustomButtonRepository::class)

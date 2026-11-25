@@ -1,5 +1,6 @@
 package live.mehiz.mpvkt.presentation.startup
 
+import android.app.Activity
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -8,12 +9,9 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
-import android.app.Activity
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
-import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
@@ -22,34 +20,56 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import live.mehiz.mpvkt.MainActivity
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
-/**
- * The two safety nets around a startup that produces no crash and no picture:
- *
- *  - after 5 s without a first frame, a **Vela** notification ("Still starting…") so the owner
- *    knows the app is alive but stuck, with the log one tap away;
- *  - after 8 s, a plain Android [View] screen replaces the Compose tree: last exception, the
- *    startup log tail, and a **Copy log** button. No Compose involved, so it renders even if
- *    composition itself is what broke.
- */
 object StartupWatchdog {
-
   const val CHANNEL_ID = "vela_startup"
   const val CHANNEL_NAME = "Vela"
+  const val SLOW_AFTER_MS = 5_000L
+  const val MAIN_FROZEN_AFTER_MS = 5_000L
+  const val BLANK_CRASH_AFTER_MS = 6_000L
   private const val NOTIFICATION_ID = 4711
   private val timer = Executors.newSingleThreadScheduledExecutor { r ->
     Thread(r, "vela-startup-watch").apply { isDaemon = true }
   }
+  private val firstFrame = AtomicBoolean(false)
 
-  /** A first frame later than this posts the "still starting" notification. */
-  const val SLOW_AFTER_MS = 5_000L
+  fun markFirstFrame() {
+    firstFrame.set(true)
+  }
 
-  /** A first frame later than this swaps in the fallback screen. */
-  const val FALLBACK_AFTER_MS = 8_000L
+  fun hasFirstFrame(): Boolean = firstFrame.get()
 
-  /** Pure text for the fallback screen; kept free of Android types so it is unit-testable. */
-  fun describe(t: Throwable?): String =
-    t?.let { "${it.javaClass.name}: ${it.message}" } ?: "no exception recorded"
+  fun describe(t: Throwable?): String = t?.let { "${it.javaClass.name}: ${it.message}" } ?: "no exception recorded"
+
+  /** Pure text so the exact crash message is assertable in a JVM test. */
+  fun blankScreenMessage(lastStage: String): String = "VELA_BLANK_SCREEN: last stage = $lastStage"
+
+  fun scheduleFallback(context: Context, onFallback: () -> Unit = {}) {
+    val app = context.applicationContext
+    val mainResponded = AtomicBoolean(false)
+    Handler(Looper.getMainLooper()).post { mainResponded.set(true) }
+
+    timer.schedule({
+      if (!mainResponded.get()) {
+        runCatching { CrashWriter.appendMainThreadDump(app) }
+        StartupLog.fault("main thread did not respond within ${MAIN_FROZEN_AFTER_MS / 1000}s")
+      }
+    }, MAIN_FROZEN_AFTER_MS, TimeUnit.MILLISECONDS)
+
+    timer.schedule({ runCatching { notifySlow(app) } }, SLOW_AFTER_MS, TimeUnit.MILLISECONDS)
+
+    timer.schedule({
+      if (!hasFirstFrame()) {
+        val message = blankScreenMessage(StartupLog.lastStep())
+        StartupLog.fault(message)
+        // A fresh thread: exceptions thrown inside a ScheduledExecutor are swallowed.
+        Thread({ throw IllegalStateException(message) }, "vela-blank-crash").start()
+      }
+    }, BLANK_CRASH_AFTER_MS, TimeUnit.MILLISECONDS)
+  }
 
   fun notifySlow(context: Context) {
     val ctx = context.applicationContext
@@ -75,7 +95,7 @@ object StartupWatchdog {
         NotificationCompat.Builder(ctx, CHANNEL_ID)
           .setSmallIcon(android.R.drawable.stat_sys_warning)
           .setContentTitle("Vela is still starting")
-          .setContentText("First frame has not drawn yet — tap to open and see the log.")
+          .setContentText("First frame has not drawn yet.")
           .setAutoCancel(true)
           .setContentIntent(tap)
           .build(),
@@ -83,50 +103,9 @@ object StartupWatchdog {
     }
   }
 
-  /**
-   * The timer must NOT live on the main dispatcher: if composition blocks that thread, the
-   * coroutine delay never fires and the blank screen survives. Schedule off-main, then post
-   * the fallback onto the UI thread so it can actually draw.
-   */
-  fun scheduleFallback(context: Context, onFallback: () -> Unit) {
-    val app = context.applicationContext
-    timer.schedule({
-      Handler(Looper.getMainLooper()).post {
-        StartupLog.fault("no first frame within ${FALLBACK_AFTER_MS / 1000}s")
-        runCatching { notifySlow(app) }
-      }
-    }, SLOW_AFTER_MS, TimeUnit.MILLISECONDS)
-    timer.schedule({
-      Handler(Looper.getMainLooper()).post { runCatching(onFallback) }
-    }, FALLBACK_AFTER_MS, TimeUnit.MILLISECONDS)
-  }
-
-  /**
-   * Built entirely with framework widgets on purpose: if the Compose runtime is what failed,
-   * this still shows the evidence.
-   */
+  /** Kept for the forced-fallback test hook; the blank-screen path now crashes on purpose. */
   fun fallbackView(context: Context): View {
-    val density = context.resources.displayMetrics.density
-    val pad = (16 * density).toInt()
-
-    val root = LinearLayout(context).apply {
-      orientation = LinearLayout.VERTICAL
-      setBackgroundColor(Color.parseColor("#0B1220"))
-      setPadding(pad, pad, pad, pad)
-    }
-
-    val title = TextView(context).apply {
-      text = "Vela did not start"
-      textSize = 20f
-      setTextColor(Color.WHITE)
-      gravity = Gravity.START
-    }
-    val reason = TextView(context).apply {
-      text = StartupLog.lastError ?: "The first frame never drew within ${FALLBACK_AFTER_MS / 1000} seconds."
-      textSize = 14f
-      setTextColor(Color.parseColor("#E6EDF3"))
-      setPadding(0, pad, 0, pad)
-    }
+    val pad = (16 * context.resources.displayMetrics.density).toInt()
     val log = TextView(context).apply {
       text = StartupLog.text()
       textSize = 11f
@@ -140,25 +119,13 @@ object StartupWatchdog {
         text = "Copied"
       }
     }
-
-    root.addView(title)
-    root.addView(reason)
-    root.addView(ScrollView(context).apply { addView(log) }, LinearLayout.LayoutParams(
-      LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f,
-    ))
-    val retry = Button(context).apply {
-      text = "Retry"
-      setOnClickListener {
-        val intent = Intent(context, MainActivity::class.java).apply {
-          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        }
-        context.startActivity(intent)
-        if (context is Activity) runCatching<Unit> { context.finish() }
-      }
+    return LinearLayout(context).apply {
+      orientation = LinearLayout.VERTICAL
+      setBackgroundColor(Color.parseColor("#0B1220"))
+      setPadding(pad, pad, pad, pad)
+      addView(TextView(context).apply { text = "Vela did not start"; textSize = 20f; setTextColor(Color.WHITE); gravity = Gravity.START })
+      addView(ScrollView(context).apply { addView(log) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+      addView(copy)
     }
-
-    root.addView(retry)
-    root.addView(copy)
-    return root
   }
 }

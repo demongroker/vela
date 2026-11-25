@@ -18,6 +18,7 @@ import kotlinx.serialization.json.Json
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import live.mehiz.mpvkt.presentation.startup.StartupLog
 import java.security.MessageDigest
 
 @Serializable
@@ -48,13 +49,15 @@ object Updater {
   private const val API = "https://api.github.com/repos/demongroker/vela/releases"
   private val json = Json { ignoreUnknownKeys = true }
 
-  private fun open(url: String, accept: String = "application/vnd.github+json"): HttpURLConnection =
-    (URL(url).openConnection() as HttpURLConnection).apply {
+  private fun open(url: String, accept: String = "application/vnd.github+json"): HttpURLConnection {
+    StartupLog.step("first network call")
+    return (URL(url).openConnection() as HttpURLConnection).apply {
       connectTimeout = 15_000
       readTimeout = 25_000
       setRequestProperty("Accept", accept)
       setRequestProperty("User-Agent", "Vela-Updater")
     }
+  }
 
   suspend fun latest(): GhRelease? = withContext(Dispatchers.IO) {
     runCatching {

@@ -69,10 +69,7 @@ class MainActivity : ComponentActivity() {
     }
       StartupLog.step("Compose setContent returned")
       logFirstFrame()
-      StartupWatchdog.scheduleFallback(this) {
-        StartupLog.fault("no first frame within ${StartupWatchdog.FALLBACK_AFTER_MS / 1000}s")
-        setContentView(StartupWatchdog.fallbackView(this@MainActivity))
-      }
+      StartupWatchdog.scheduleFallback(this)
     } catch (t: Throwable) {
       // The launcher itself shows the plain-View fallback, so a failure in Application or in
       // Compose setup still leaves a visible, copyable error instead of a blank screen.
@@ -88,6 +85,7 @@ class MainActivity : ComponentActivity() {
         override fun onPreDraw(): Boolean {
           if (!firstFrameLogged) {
             firstFrameLogged = true
+            StartupWatchdog.markFirstFrame()
             StartupLog.step("first frame drawn")
           }
           return true

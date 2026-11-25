@@ -39,6 +39,10 @@ object StartupWatchdog {
   /** A first frame later than this swaps in the fallback screen. */
   const val FALLBACK_AFTER_MS = 8_000L
 
+  /** Pure text for the fallback screen; kept free of Android types so it is unit-testable. */
+  fun describe(t: Throwable?): String =
+    t?.let { "${it.javaClass.name}: ${it.message}" } ?: "no exception recorded"
+
   fun notifySlow(context: Context) {
     val ctx = context.applicationContext
     val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager

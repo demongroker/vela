@@ -1,3 +1,12 @@
+## 0.1.36
+
+### Fixed — blank first launch
+
+- The launcher activity now wraps Application/Compose setup in a try/catch of its own: if
+  `Application.onCreate` or `setContent` throws, the plain-View fallback (last exception +
+  startup log + Copy log) replaces the content instead of leaving a black screen.
+- Added `StartupWatchdog.describe(...)`, a pure formatter for the fallback line, with tests.
+
 ## 0.1.35
 
 ### Changed

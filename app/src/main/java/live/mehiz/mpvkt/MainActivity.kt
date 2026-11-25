@@ -47,9 +47,10 @@ class MainActivity : ComponentActivity() {
   private var firstFrameLogged = false
 
   override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
-    StartupLog.step("MainActivity onCreate")
-    setContent {
+    try {
+      super.onCreate(savedInstanceState)
+      StartupLog.step("MainActivity onCreate")
+      setContent {
       val dark by appearancePreferences.darkMode.collectAsState()
       val isSystemInDarkTheme = isSystemInDarkTheme()
       enableEdgeToEdge(
@@ -60,9 +61,15 @@ class MainActivity : ComponentActivity() {
       )
       MpvKtTheme { Surface { Navigator() } }
     }
-    StartupLog.step("Compose setContent returned")
-    logFirstFrame()
-    watchStartup()
+      StartupLog.step("Compose setContent returned")
+      logFirstFrame()
+      watchStartup()
+    } catch (t: Throwable) {
+      // The launcher itself shows the plain-View fallback, so a failure in Application or in
+      // Compose setup still leaves a visible, copyable error instead of a blank screen.
+      StartupLog.fault("MainActivity startup threw: ${StartupWatchdog.describe(t)}")
+      runCatching { setContentView(StartupWatchdog.fallbackView(this)) }
+    }
   }
 
   /** A pre-draw pass on the decor view is the closest available signal that a frame really drew. */

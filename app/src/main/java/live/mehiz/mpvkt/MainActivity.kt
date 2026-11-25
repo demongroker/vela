@@ -35,13 +35,14 @@ import live.mehiz.mpvkt.ui.home.HomeScreen
 import live.mehiz.mpvkt.ui.theme.DarkMode
 import live.mehiz.mpvkt.ui.theme.MpvKtTheme
 import live.mehiz.mpvkt.ui.utils.LocalBackStack
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 
 class MainActivity : ComponentActivity() {
+  companion object {
+    /** Test/support hook: show the plain-View crash screen without touching Compose. */
+    const val EXTRA_FORCE_FALLBACK = "vela.force_fallback"
+  }
+
   private val appearancePreferences by inject<AppearancePreferences>()
 
   private var firstFrameLogged = false
@@ -49,6 +50,11 @@ class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     try {
       super.onCreate(savedInstanceState)
+      if (intent.getBooleanExtra(EXTRA_FORCE_FALLBACK, false)) {
+        StartupLog.step("forced fallback requested")
+        setContentView(StartupWatchdog.fallbackView(this))
+        return
+      }
       StartupLog.step("MainActivity onCreate")
       setContent {
       val dark by appearancePreferences.darkMode.collectAsState()
@@ -63,7 +69,10 @@ class MainActivity : ComponentActivity() {
     }
       StartupLog.step("Compose setContent returned")
       logFirstFrame()
-      watchStartup()
+      StartupWatchdog.scheduleFallback(this) {
+        StartupLog.fault("no first frame within ${StartupWatchdog.FALLBACK_AFTER_MS / 1000}s")
+        setContentView(StartupWatchdog.fallbackView(this@MainActivity))
+      }
     } catch (t: Throwable) {
       // The launcher itself shows the plain-View fallback, so a failure in Application or in
       // Compose setup still leaves a visible, copyable error instead of a blank screen.
@@ -85,26 +94,6 @@ class MainActivity : ComponentActivity() {
         }
       },
     )
-  }
-
-  /**
-   * 5 s without a first frame posts the "Vela" notification; 8 s swaps in the plain-View
-   * fallback screen with the log and a Copy button. No Compose involved in either path, so it
-   * still works when composition itself is what failed.
-   */
-  private fun watchStartup() {
-    CoroutineScope(Dispatchers.Main).launch {
-      delay(StartupWatchdog.SLOW_AFTER_MS)
-      if (!firstFrameLogged) {
-        StartupLog.fault("no first frame within ${StartupWatchdog.SLOW_AFTER_MS / 1000}s")
-        StartupWatchdog.notifySlow(this@MainActivity)
-      }
-      delay(StartupWatchdog.FALLBACK_AFTER_MS - StartupWatchdog.SLOW_AFTER_MS)
-      if (!firstFrameLogged) {
-        StartupLog.fault("no first frame within ${StartupWatchdog.FALLBACK_AFTER_MS / 1000}s")
-        setContentView(StartupWatchdog.fallbackView(this@MainActivity))
-      }
-    }
   }
 
   @Composable

@@ -21,8 +21,8 @@ android {
     applicationId = "app.vela.player"
     minSdk = 23
     targetSdk = 36
-    versionCode = 41
-    versionName = "0.1.37"
+    versionCode = 42
+    versionName = "0.1.38"
 
     vectorDrawables {
       useSupportLibrary = true
@@ -54,6 +54,10 @@ android {
         keyPassword = System.getenv("MPVKT_KEY_PASSWORD")
       }
     }
+  }
+
+  testOptions {
+    unitTests.isIncludeAndroidResources = true
   }
 
   buildTypes {
@@ -154,7 +158,9 @@ configurations.all {
 }
 
 dependencies {
-  testImplementation("junit:junit:4.13.2")
+    testImplementation("junit:junit:4.13.2")
+  testImplementation("org.robolectric:robolectric:4.13")
+  testImplementation("androidx.navigationevent:navigationevent-android:1.0.0")
   implementation(libs.androidx.navigationevent.compose)
   implementation(libs.androidx.activity.compose)
   implementation(platform(libs.androidx.compose.bom))

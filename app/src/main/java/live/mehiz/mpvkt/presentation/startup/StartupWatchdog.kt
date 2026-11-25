@@ -8,6 +8,11 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.app.Activity
+import android.os.Handler
+import android.os.Looper
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import android.os.Build
 import android.view.Gravity
 import android.view.View
@@ -32,6 +37,9 @@ object StartupWatchdog {
   const val CHANNEL_ID = "vela_startup"
   const val CHANNEL_NAME = "Vela"
   private const val NOTIFICATION_ID = 4711
+  private val timer = Executors.newSingleThreadScheduledExecutor { r ->
+    Thread(r, "vela-startup-watch").apply { isDaemon = true }
+  }
 
   /** A first frame later than this posts the "still starting" notification. */
   const val SLOW_AFTER_MS = 5_000L
@@ -73,6 +81,24 @@ object StartupWatchdog {
           .build(),
       )
     }
+  }
+
+  /**
+   * The timer must NOT live on the main dispatcher: if composition blocks that thread, the
+   * coroutine delay never fires and the blank screen survives. Schedule off-main, then post
+   * the fallback onto the UI thread so it can actually draw.
+   */
+  fun scheduleFallback(context: Context, onFallback: () -> Unit) {
+    val app = context.applicationContext
+    timer.schedule({
+      Handler(Looper.getMainLooper()).post {
+        StartupLog.fault("no first frame within ${FALLBACK_AFTER_MS / 1000}s")
+        runCatching { notifySlow(app) }
+      }
+    }, SLOW_AFTER_MS, TimeUnit.MILLISECONDS)
+    timer.schedule({
+      Handler(Looper.getMainLooper()).post { runCatching(onFallback) }
+    }, FALLBACK_AFTER_MS, TimeUnit.MILLISECONDS)
   }
 
   /**
@@ -120,6 +146,18 @@ object StartupWatchdog {
     root.addView(ScrollView(context).apply { addView(log) }, LinearLayout.LayoutParams(
       LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f,
     ))
+    val retry = Button(context).apply {
+      text = "Retry"
+      setOnClickListener {
+        val intent = Intent(context, MainActivity::class.java).apply {
+          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
+        context.startActivity(intent)
+        if (context is Activity) runCatching<Unit> { context.finish() }
+      }
+    }
+
+    root.addView(retry)
     root.addView(copy)
     return root
   }

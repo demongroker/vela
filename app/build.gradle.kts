@@ -21,8 +21,8 @@ android {
     applicationId = "app.vela.player"
     minSdk = 23
     targetSdk = 36
-    versionCode = 44
-    versionName = "0.1.40"
+    versionCode = 45
+    versionName = "0.1.41"
 
     vectorDrawables {
       useSupportLibrary = true
@@ -142,13 +142,14 @@ room {
   schemaDirectory("$projectDir/schemas")
 }
 
-// navigation3-ui alpha06 calls NavigationEventHandler from navigationevent-compose alpha05.
-// A newer navigationevent (pulled transitively by material3 1.4.0) drops that overload and
-// crashes MainActivity on first composition. Force the matching version.
+// navigation3-ui alpha06 calls NavigationEventHandler from navigationevent-compose alpha05
+// AND the ViewTreeNavigationEventDispatcherOwner class that only exists in navigationevent
+// 1.0.0+. Keep compose on alpha05 for its overload, but force the base runtime to 1.0.0.
 configurations.all {
   resolutionStrategy {
     force("androidx.navigationevent:navigationevent-compose:1.0.0-alpha05")
-    force("androidx.navigationevent:navigationevent:1.0.0-alpha05")
+    force("androidx.navigationevent:navigationevent:1.0.0")
+    force("androidx.navigationevent:navigationevent-android:1.0.0")
     // Realigned toolchain: one stdlib version everywhere, matching Kotlin 2.2.20.
     // Prevents transitive libraries from dragging in a newer, uncached stdlib.
     force("org.jetbrains.kotlin:kotlin-stdlib:2.2.20")

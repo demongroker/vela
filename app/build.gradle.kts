@@ -21,8 +21,8 @@ android {
     applicationId = "app.vela.player"
     minSdk = 23
     targetSdk = 36
-    versionCode = 48
-    versionName = "0.1.44"
+    versionCode = 50
+    versionName = "0.1.46"
 
     vectorDrawables {
       useSupportLibrary = true
@@ -147,7 +147,10 @@ room {
 // 1.0.0+. Keep compose on alpha05 for its overload, but force the base runtime to 1.0.0.
 configurations.all {
   resolutionStrategy {
+    // navigation3-ui alpha06 calls NavigationEventHandlerCallback, present only in
+    // compose alpha05; the -android split must match or the class is missing at runtime.
     force("androidx.navigationevent:navigationevent-compose:1.0.0-alpha05")
+    force("androidx.navigationevent:navigationevent-compose-android:1.0.0-alpha05")
     force("androidx.navigationevent:navigationevent:1.0.0")
     force("androidx.navigationevent:navigationevent-android:1.0.0")
     // Realigned toolchain: one stdlib version everywhere, matching Kotlin 2.2.20.

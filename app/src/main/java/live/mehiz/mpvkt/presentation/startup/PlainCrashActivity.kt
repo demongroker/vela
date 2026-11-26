@@ -19,6 +19,10 @@ import android.widget.TextView
 class PlainCrashActivity : Activity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    // The crash screen is a valid first frame; without this the startup watchdog
+    // re-throws VELA_BLANK_SCREEN every 6 s while the log is on screen.
+    StartupWatchdog.markFirstFrame()
+    StartupLog.step("crash screen shown")
     val pad = (16 * resources.displayMetrics.density).toInt()
     val body = TextView(this).apply {
       text = "--- crash-last.txt ---\n" +

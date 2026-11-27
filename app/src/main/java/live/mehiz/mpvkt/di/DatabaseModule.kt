@@ -9,10 +9,10 @@ import live.mehiz.mpvkt.database.repository.ResumeRepositoryImpl
 import live.mehiz.mpvkt.domain.custombuttons.repository.CustomButtonRepository
 import live.mehiz.mpvkt.domain.playbackstate.repository.PlaybackStateRepository
 import live.mehiz.mpvkt.domain.resume.repository.ResumeRepository
+import live.mehiz.mpvkt.presentation.startup.StartupLog
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
-import live.mehiz.mpvkt.presentation.startup.StartupLog
 import org.koin.dsl.module
 
 val DatabaseModule = module {

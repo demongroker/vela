@@ -15,10 +15,10 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import live.mehiz.mpvkt.presentation.startup.StartupLog
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
-import live.mehiz.mpvkt.presentation.startup.StartupLog
 import java.security.MessageDigest
 
 @Serializable

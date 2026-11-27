@@ -1,9 +1,5 @@
 package live.mehiz.mpvkt.ui.player.controls
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.ui.Alignment
-
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.LocalActivity
@@ -27,16 +23,18 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.Replay10
 import androidx.compose.material.icons.filled.Forward10
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Replay10
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalContentColor
@@ -54,6 +52,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -82,12 +81,12 @@ import live.mehiz.mpvkt.preferences.preference.deleteAndGet
 import live.mehiz.mpvkt.preferences.preference.minusAssign
 import live.mehiz.mpvkt.preferences.preference.plusAssign
 import live.mehiz.mpvkt.ui.custombuttons.getButtons
+import live.mehiz.mpvkt.ui.player.CenterButtonIcon
 import live.mehiz.mpvkt.ui.player.Decoder.Companion.getDecoderFromValue
 import live.mehiz.mpvkt.ui.player.Panels
 import live.mehiz.mpvkt.ui.player.PlayerActivity
 import live.mehiz.mpvkt.ui.player.PlayerUpdates
 import live.mehiz.mpvkt.ui.player.PlayerViewModel
-import live.mehiz.mpvkt.ui.player.CenterButtonIcon
 import live.mehiz.mpvkt.ui.player.RotationMode
 import live.mehiz.mpvkt.ui.player.Sheets
 import live.mehiz.mpvkt.ui.player.controls.components.BrightnessSlider
@@ -405,79 +404,79 @@ fun PlayerControls(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
           ) {
-          if (controlsShown && !areControlsLocked) {
-            if (PlayerControlVisibility.showPrevious(hasPrevious)) {
-              ControlsButton(
-                Icons.Default.SkipPrevious,
-                onClick = onPlayPrevious,
-                title = PlayerControlLabels.PREVIOUS_FILE,
-              )
-            }
-            if (PlayerControlVisibility.showSkipButtons(showSkipButtons)) {
-              ControlsButton(
-                Icons.Default.Replay10,
-                onClick = { viewModel.seekRelative(-10) },
-                title = PlayerControlLabels.SKIP_BACK_10,
-              )
-            }
-          }
-          when {
-            gestureSeekAmount != null -> {
-              Text(
-                stringResource(
-                  R.string.player_gesture_seek_indicator,
-                  if (gestureSeekAmount!!.second >= 0) '+' else '-',
-                  Utils.prettyTime(abs(gestureSeekAmount!!.second)),
-                  Utils.prettyTime(gestureSeekAmount!!.first + gestureSeekAmount!!.second),
-                ),
-                style = MaterialTheme.typography.headlineMedium.copy(
-                  shadow = Shadow(Color.Black, blurRadius = 5f),
-                ),
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-              )
-            }
-
-            pausedForCache == true && showLoadingCircle -> {
-              CircularProgressIndicator(
-                Modifier.size(96.dp),
-                strokeWidth = 6.dp,
-              )
-            }
-
-            controlsShown && !areControlsLocked -> Image(
-              painter = rememberAnimatedVectorPainter(
-                icon,
-                atEnd = CenterButtonIcon.showPause(pauseConfirmedByMpv),
-              ),
-              modifier = Modifier
-                .size(96.dp)
-                .clip(CircleShape)
-                .clickable(
-                  interaction,
-                  ripple(),
-                  onClick = viewModel::pauseUnpause,
+            if (controlsShown && !areControlsLocked) {
+              if (PlayerControlVisibility.showPrevious(hasPrevious)) {
+                ControlsButton(
+                  Icons.Default.SkipPrevious,
+                  onClick = onPlayPrevious,
+                  title = PlayerControlLabels.PREVIOUS_FILE,
                 )
-                .padding(MaterialTheme.spacing.medium),
-              contentDescription = null,
-            )
-          }
-          if (controlsShown && !areControlsLocked) {
-            if (PlayerControlVisibility.showSkipButtons(showSkipButtons)) {
-              ControlsButton(
-                Icons.Default.Forward10,
-                onClick = { viewModel.seekRelative(10) },
-                title = PlayerControlLabels.SKIP_FORWARD_10,
+              }
+              if (PlayerControlVisibility.showSkipButtons(showSkipButtons)) {
+                ControlsButton(
+                  Icons.Default.Replay10,
+                  onClick = { viewModel.seekRelative(-10) },
+                  title = PlayerControlLabels.SKIP_BACK_10,
+                )
+              }
+            }
+            when {
+              gestureSeekAmount != null -> {
+                Text(
+                  stringResource(
+                    R.string.player_gesture_seek_indicator,
+                    if (gestureSeekAmount!!.second >= 0) '+' else '-',
+                    Utils.prettyTime(abs(gestureSeekAmount!!.second)),
+                    Utils.prettyTime(gestureSeekAmount!!.first + gestureSeekAmount!!.second),
+                  ),
+                  style = MaterialTheme.typography.headlineMedium.copy(
+                    shadow = Shadow(Color.Black, blurRadius = 5f),
+                  ),
+                  fontWeight = FontWeight.Bold,
+                  textAlign = TextAlign.Center,
+                )
+              }
+
+              pausedForCache == true && showLoadingCircle -> {
+                CircularProgressIndicator(
+                  Modifier.size(96.dp),
+                  strokeWidth = 6.dp,
+                )
+              }
+
+              controlsShown && !areControlsLocked -> Image(
+                painter = rememberAnimatedVectorPainter(
+                  icon,
+                  atEnd = CenterButtonIcon.showPause(pauseConfirmedByMpv),
+                ),
+                modifier = Modifier
+                  .size(96.dp)
+                  .clip(CircleShape)
+                  .clickable(
+                    interaction,
+                    ripple(),
+                    onClick = viewModel::pauseUnpause,
+                  )
+                  .padding(MaterialTheme.spacing.medium),
+                contentDescription = null,
               )
             }
-            if (PlayerControlVisibility.showNext(hasNext)) {
-              ControlsButton(
-                Icons.Default.SkipNext,
-                onClick = onPlayNext,
-                title = PlayerControlLabels.NEXT_FILE,
-              )
+            if (controlsShown && !areControlsLocked) {
+              if (PlayerControlVisibility.showSkipButtons(showSkipButtons)) {
+                ControlsButton(
+                  Icons.Default.Forward10,
+                  onClick = { viewModel.seekRelative(10) },
+                  title = PlayerControlLabels.SKIP_FORWARD_10,
+                )
+              }
+              if (PlayerControlVisibility.showNext(hasNext)) {
+                ControlsButton(
+                  Icons.Default.SkipNext,
+                  onClick = onPlayNext,
+                  title = PlayerControlLabels.NEXT_FILE,
+                )
+              }
             }
-          }
           }
         }
         AnimatedVisibility(

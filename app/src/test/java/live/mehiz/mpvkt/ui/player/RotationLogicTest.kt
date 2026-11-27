@@ -85,6 +85,8 @@ class RotationLogicTest {
   @Test
   fun therequestedValueIsCheckedAgainstTheActivitysValue() {
     assertTrue(RotationLogic.applied(ActivityInfo.SCREEN_ORIENTATION_SENSOR, ActivityInfo.SCREEN_ORIENTATION_SENSOR))
-    assertFalse(RotationLogic.applied(ActivityInfo.SCREEN_ORIENTATION_SENSOR, ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE))
+    assertFalse(
+      RotationLogic.applied(ActivityInfo.SCREEN_ORIENTATION_SENSOR, ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
+    )
   }
 }

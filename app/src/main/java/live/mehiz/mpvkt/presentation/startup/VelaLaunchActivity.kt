@@ -10,9 +10,11 @@ class VelaLaunchActivity : Activity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     val target = if (CrashWriter.hasCrash(this)) PlainCrashActivity::class.java else MainActivity::class.java
-    startActivity(Intent(this, target).apply {
-      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-    })
+    startActivity(
+      Intent(this, target).apply {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+      }
+    )
     finish()
   }
 }

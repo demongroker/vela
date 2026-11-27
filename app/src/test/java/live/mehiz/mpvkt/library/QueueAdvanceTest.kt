@@ -53,7 +53,15 @@ class QueueAdvanceTest {
   @Test
   fun anUnrecognisedCurrentFileStartsFromTheTopOfTheQueue() {
     val films = queueOf("a.mkv", "b.mkv")
-    val next = QueueAdvance.nextAfterEnd(films, "nope", "content://unknown", "/unknown", "unknown.mkv", emptySet(), false)
+    val next = QueueAdvance.nextAfterEnd(
+      films,
+      "nope",
+      "content://unknown",
+      "/unknown",
+      "unknown.mkv",
+      emptySet(),
+      false
+    )
     assertEquals("a.mkv", next?.name)
   }
 

@@ -1,11 +1,11 @@
 package live.mehiz.mpvkt.library
 
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.CoroutineScope
 import live.mehiz.mpvkt.preferences.preference.Preference
 import live.mehiz.mpvkt.preferences.preference.PreferenceStore
 import org.junit.Assert.assertEquals

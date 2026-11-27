@@ -8,7 +8,6 @@ import live.mehiz.mpvkt.di.LibraryModule
 import live.mehiz.mpvkt.di.PreferencesModule
 import live.mehiz.mpvkt.di.ViewModelModule
 import live.mehiz.mpvkt.presentation.crash.GlobalExceptionHandler
-import live.mehiz.mpvkt.presentation.startup.PlainCrashActivity
 import live.mehiz.mpvkt.presentation.startup.StartupLog
 import live.mehiz.mpvkt.presentation.startup.StartupWatchdog
 import org.koin.android.ext.koin.androidContext

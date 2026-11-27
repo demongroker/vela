@@ -7,7 +7,6 @@ import live.mehiz.mpvkt.library.LockedFolderExclusionSource
 import live.mehiz.mpvkt.library.MediaStoreLibraryRepository
 import live.mehiz.mpvkt.library.ThumbnailCache
 import org.koin.android.ext.koin.androidContext
-import org.koin.dsl.bind
 import org.koin.dsl.module
 
 val LibraryModule = module {

@@ -119,8 +119,10 @@ class LibraryLockTest {
   fun hashCarriesThePrfPrefixAndVerifies() {
     val salt = LibraryLock.newSalt()
     val hash = LibraryLock.hash("4729", salt)
-    assertTrue("hash must be prefixed so verify knows the PRF: $hash",
-      hash.startsWith("sha256:") || hash.startsWith("sha1:"))
+    assertTrue(
+      "hash must be prefixed so verify knows the PRF: $hash",
+      hash.startsWith("sha256:") || hash.startsWith("sha1:")
+    )
     assertTrue(LibraryLock.verify("4729", salt, hash))
     assertFalse(LibraryLock.verify("4728", salt, hash))
   }

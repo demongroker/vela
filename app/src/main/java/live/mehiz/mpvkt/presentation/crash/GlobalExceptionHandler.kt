@@ -7,9 +7,11 @@ class GlobalExceptionHandler(private val context: android.content.Context) : Thr
   override fun uncaughtException(t: Thread, e: Throwable) {
     runCatching { CrashWriter.write(context, e, "crash on thread ${t.name}") }
     runCatching {
-      context.startActivity(android.content.Intent(context, live.mehiz.mpvkt.presentation.startup.PlainCrashActivity::class.java).apply {
-        addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK)
-      })
+      context.startActivity(
+        android.content.Intent(context, live.mehiz.mpvkt.presentation.startup.PlainCrashActivity::class.java).apply {
+          addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        }
+      )
     }
     exitProcess(0)
   }

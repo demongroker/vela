@@ -21,8 +21,8 @@ android {
     applicationId = "app.vela.player"
     minSdk = 23
     targetSdk = 36
-    versionCode = 50
-    versionName = "0.1.46"
+    versionCode = 51
+    versionName = "0.1.47"
 
     vectorDrawables {
       useSupportLibrary = true
@@ -142,17 +142,12 @@ room {
   schemaDirectory("$projectDir/schemas")
 }
 
-// navigation3-ui alpha06 calls NavigationEventHandler from navigationevent-compose alpha05
-// AND the ViewTreeNavigationEventDispatcherOwner class that only exists in navigationevent
-// 1.0.0+. Keep compose on alpha05 for its overload, but force the base runtime to 1.0.0.
+// navigation3-ui 1.0.0 and navigationevent 1.0.0 are a matched pair: the ui calls the
+// state-based NavigationEventHandler and ViewTreeNavigationEventDispatcherOwner, both only
+// present in navigationevent 1.0.0. Do not force older alphas back in — that removes
+// NavigationEventCallback and the app dies at launch with NoClassDefFoundError.
 configurations.all {
   resolutionStrategy {
-    // navigation3-ui alpha06 calls NavigationEventHandlerCallback, present only in
-    // compose alpha05; the -android split must match or the class is missing at runtime.
-    force("androidx.navigationevent:navigationevent-compose:1.0.0-alpha05")
-    force("androidx.navigationevent:navigationevent-compose-android:1.0.0-alpha05")
-    force("androidx.navigationevent:navigationevent:1.0.0")
-    force("androidx.navigationevent:navigationevent-android:1.0.0")
     // Realigned toolchain: one stdlib version everywhere, matching Kotlin 2.2.20.
     // Prevents transitive libraries from dragging in a newer, uncached stdlib.
     force("org.jetbrains.kotlin:kotlin-stdlib:2.2.20")
@@ -162,7 +157,7 @@ configurations.all {
 }
 
 dependencies {
-    testImplementation("junit:junit:4.13.2")
+  testImplementation("junit:junit:4.13.2")
   testImplementation("org.robolectric:robolectric:4.13")
   testImplementation("androidx.navigationevent:navigationevent-android:1.0.0")
   implementation(libs.androidx.navigationevent.compose)

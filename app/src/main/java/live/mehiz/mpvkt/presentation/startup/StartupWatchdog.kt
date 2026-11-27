@@ -1,6 +1,5 @@
 package live.mehiz.mpvkt.presentation.startup
 
-import android.app.Activity
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -126,8 +125,20 @@ object StartupWatchdog {
       orientation = LinearLayout.VERTICAL
       setBackgroundColor(Color.parseColor("#0B1220"))
       setPadding(pad, pad, pad, pad)
-      addView(TextView(context).apply { text = "Vela did not start"; textSize = 20f; setTextColor(Color.WHITE); gravity = Gravity.START })
-      addView(ScrollView(context).apply { addView(log) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+      addView(
+        TextView(context).apply {
+          text = "Vela did not start"
+          textSize = 20f
+          setTextColor(Color.WHITE)
+          gravity = Gravity.START
+        }
+      )
+      addView(
+        ScrollView(context).apply {
+          addView(log)
+        },
+        LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+      )
       addView(copy)
     }
   }

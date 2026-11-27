@@ -5,7 +5,7 @@ package live.mehiz.mpvkt.update
  * Kept out of [Updater] on purpose: a wrong answer here means the phone either
  * misses an update or installs a truncated APK.
  */
-@Suppress("TooManyFunctions")  // small, pure, single-purpose helpers
+@Suppress("TooManyFunctions") // small, pure, single-purpose helpers
 object UpdateLogic {
 
   /** A version parsed out of a release tag, a versionName or a git tag. */

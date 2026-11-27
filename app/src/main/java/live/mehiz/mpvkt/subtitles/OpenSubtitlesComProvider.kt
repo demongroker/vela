@@ -100,6 +100,7 @@ class OpenSubtitlesComProvider(
 
   private companion object {
     const val API = "https://api.opensubtitles.com/api/v1"
+
     /**
      * BuildConfig.VERSION_NAME keeps this honest: upstream APIs see the version that is
      * actually running instead of a literal that goes stale every release.

@@ -19,6 +19,7 @@ private class FakePreferenceStore : PreferenceStore {
 
   private fun <T> pref(key: String, defaultValue: T): Preference<T> = object : Preference<T> {
     override fun key(): String = key
+
     @Suppress("UNCHECKED_CAST")
     override fun get(): T = values[key] as? T ?: defaultValue
     override fun set(value: T) {

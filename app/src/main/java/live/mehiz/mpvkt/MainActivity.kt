@@ -29,10 +29,10 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import live.mehiz.mpvkt.preferences.AppearancePreferences
-import live.mehiz.mpvkt.presentation.startup.StartupLog
-import live.mehiz.mpvkt.presentation.startup.StartupWatchdog
 import live.mehiz.mpvkt.preferences.preference.collectAsState
 import live.mehiz.mpvkt.presentation.Screen
+import live.mehiz.mpvkt.presentation.startup.StartupLog
+import live.mehiz.mpvkt.presentation.startup.StartupWatchdog
 import live.mehiz.mpvkt.ui.home.HomeScreen
 import live.mehiz.mpvkt.ui.theme.DarkMode
 import live.mehiz.mpvkt.ui.theme.MpvKtTheme
@@ -57,23 +57,23 @@ class MainActivity : ComponentActivity() {
       }
       StartupLog.step("MainActivity onCreate")
       setContent {
-      val dark by appearancePreferences.darkMode.collectAsState()
-      val isSystemInDarkTheme = isSystemInDarkTheme()
-      enableEdgeToEdge(
-        SystemBarStyle.auto(
-          lightScrim = Color.White.toArgb(),
-          darkScrim = Color.White.toArgb(),
-        ) { dark == DarkMode.Dark || (dark == DarkMode.System && isSystemInDarkTheme) },
-      )
-      MpvKtTheme {
-        Surface(
-          modifier = Modifier.fillMaxSize().drawWithContent {
-            drawContent()
-            StartupWatchdog.markFirstFrame()
-          },
-        ) { Navigator() }
+        val dark by appearancePreferences.darkMode.collectAsState()
+        val isSystemInDarkTheme = isSystemInDarkTheme()
+        enableEdgeToEdge(
+          SystemBarStyle.auto(
+            lightScrim = Color.White.toArgb(),
+            darkScrim = Color.White.toArgb(),
+          ) { dark == DarkMode.Dark || (dark == DarkMode.System && isSystemInDarkTheme) },
+        )
+        MpvKtTheme {
+          Surface(
+            modifier = Modifier.fillMaxSize().drawWithContent {
+              drawContent()
+              StartupWatchdog.markFirstFrame()
+            },
+          ) { Navigator() }
+        }
       }
-    }
       StartupLog.step("Compose setContent returned")
     } catch (t: Throwable) {
       // The launcher itself shows the plain-View fallback, so a failure in Application or in
@@ -85,7 +85,7 @@ class MainActivity : ComponentActivity() {
 
   @Composable
   fun Navigator() {
-    val backstack = rememberNavBackStack<Screen>(HomeScreen)
+    val backstack = rememberNavBackStack(HomeScreen)
     CompositionLocalProvider(LocalBackStack provides backstack) {
       NavDisplay(
         backStack = backstack,

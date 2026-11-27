@@ -35,6 +35,23 @@ class PlainCrashActivity : Activity() {
       gravity = Gravity.TOP
     }
     val scroll = ScrollView(this).apply { addView(body) }
+    val row = actionsRow(body)
+
+    setContentView(
+      LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setBackgroundColor(Color.parseColor("#0B1220"))
+        setPadding(pad, pad, pad, pad)
+        addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        addView(
+          row,
+          LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        )
+      }
+    )
+  }
+
+  private fun actionsRow(body: TextView): LinearLayout {
     val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
 
     fun button(label: String, action: () -> Unit) = Button(this).apply {
@@ -42,34 +59,37 @@ class PlainCrashActivity : Activity() {
       setOnClickListener { action() }
     }
 
-    row.addView(button("Copy") {
-      val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-      cm.setPrimaryClip(ClipData.newPlainText("vela-crash", body.text))
-    })
-    row.addView(button("Share") {
-      val send = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, body.text)
+    row.addView(
+      button("Copy") {
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        cm.setPrimaryClip(ClipData.newPlainText("vela-crash", body.text))
       }
-      startActivity(Intent.createChooser(send, "Share Vela crash log"))
-    })
-    row.addView(button("Crash test") {
-      throw IllegalStateException("VELA_CRASH_TEST")
-    })
-    row.addView(button("Retry") {
-      CrashWriter.clear(this)
-      startActivity(Intent(this, VelaLaunchActivity::class.java).apply {
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-      })
-      finish()
-    })
-
-    setContentView(LinearLayout(this).apply {
-      orientation = LinearLayout.VERTICAL
-      setBackgroundColor(Color.parseColor("#0B1220"))
-      setPadding(pad, pad, pad, pad)
-      addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-      addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-    })
+    )
+    row.addView(
+      button("Share") {
+        val send = Intent(Intent.ACTION_SEND).apply {
+          type = "text/plain"
+          putExtra(Intent.EXTRA_TEXT, body.text)
+        }
+        startActivity(Intent.createChooser(send, "Share Vela crash log"))
+      }
+    )
+    row.addView(
+      button("Crash test") {
+        throw IllegalStateException("VELA_CRASH_TEST")
+      }
+    )
+    row.addView(
+      button("Retry") {
+        CrashWriter.clear(this)
+        startActivity(
+          Intent(this, VelaLaunchActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+          }
+        )
+        finish()
+      }
+    )
+    return row
   }
 }

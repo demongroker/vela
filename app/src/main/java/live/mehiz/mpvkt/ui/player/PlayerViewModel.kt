@@ -186,9 +186,22 @@ class PlayerViewModel(
     MPVLib.command("audio-add", path ?: return, "cached")
   }
 
+  /**
+   * The library's display name for the playing file, set once the activity has looked it
+   * up. mpv's `filename` for a SAF file is the document id ("177"), which is no title at
+   * all, and a search seeded with it returns whatever the site has containing those
+   * digits. Null falls back to mpv.
+   */
+  @Volatile
+  private var searchSeed: String? = null
+
+  fun setSearchSeed(name: String?) {
+    searchSeed = name?.takeIf { it.isNotBlank() }
+  }
+
   /** Name of the file that is playing right now — the subtitle search seed. */
   fun currentFileName(): String =
-    MPVLib.getPropertyString("filename")?.takeIf { it.isNotBlank() }
+    searchSeed ?: MPVLib.getPropertyString("filename")?.takeIf { it.isNotBlank() }
       ?: MPVLib.getPropertyString("media-title").orEmpty()
 
   /** Default is the keyless endpoint; OpenSubtitles.com is used when the owner turns it on. */

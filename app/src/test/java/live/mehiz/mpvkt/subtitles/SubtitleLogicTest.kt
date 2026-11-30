@@ -92,6 +92,16 @@ class SubtitleLogicTest {
   }
 
   @Test
+  fun aYearInParenthesesIsStillAYear() {
+    assertEquals(
+      listOf("Nine 1-2 Weeks 1986", "Nine 1-2 Weeks"),
+      SubtitleLogic.queries("Nine 1-2 Weeks (1986).mp4"),
+    )
+    assertEquals("The Chaser", SubtitleLogic.plan("The Chaser (2008).mkv")?.title)
+    assertEquals("2008", SubtitleLogic.plan("The Chaser (2008).mkv")?.year)
+  }
+
+  @Test
   fun aBareDocumentIdIsNotSearchedAtAll() {
     assertNull(SubtitleLogic.plan("1000000123.mkv"))
     assertEquals(emptyList<String>(), SubtitleLogic.queries("1000000123.mkv"))

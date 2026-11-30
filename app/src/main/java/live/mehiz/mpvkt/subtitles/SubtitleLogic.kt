@@ -32,6 +32,8 @@ object SubtitleLogic {
     Regex("""\.(mkv|mp4|m4v|avi|mov|webm|ts|m2ts|flv|wmv|mpg|mpeg|iso|strm)$""", RegexOption.IGNORE_CASE)
   private val SEPARATORS = Regex("""[._]+""")
   private val RELEASE_GROUP = Regex("""\[[^\]]*]""")
+  /** "Movie (2019).mkv" keeps its year inside brackets unless they come off too. */
+  private val BRACKETS = Regex("""[(){}]""")
   private val WHITESPACE = Regex("""\s+""")
   private val CUE = Regex("""\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}\s*-->""")
 
@@ -117,6 +119,7 @@ object SubtitleLogic {
     raw.replace(VIDEO_EXTENSION, "")
       .replace(SEPARATORS, " ")
       .replace(RELEASE_GROUP, " ")
+      .replace(BRACKETS, " ")
       .replace(WHITESPACE, " ")
       .trim()
 

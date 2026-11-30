@@ -26,6 +26,8 @@ data class SubtitleHit(
   val providerId: String,
   /** Provider-specific handle: a download URL for the keyless endpoint, a file id for OpenSubtitles.com. */
   val downloadRef: String,
+  /** Release year the provider reported, when it reports one. Used to tell remakes apart. */
+  val year: String? = null,
 )
 
 sealed interface SubtitleSearchResult {

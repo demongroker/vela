@@ -185,6 +185,7 @@ class PlayerActivity : AppCompatActivity() {
     }
     setupMediaSession()
     setupResumeKey(intent)
+    resolveLibraryName(intent.getLongExtra(EXTRA_MEDIA_ID, 0L))
     setupQueue(intent)
     startResumeTicker()
     getPlayableUri(intent)?.let(player::playFile)
@@ -830,6 +831,7 @@ class PlayerActivity : AppCompatActivity() {
     resumeFileKey = session.fileKey
     queueVersion.value++
     fileName = item.name
+    viewModel.setSearchSeed(item.name)
     // The new file starts from the top (its own saved position is applied on load).
     MPVLib.setPropertyInt("time-pos", 0)
 
@@ -1008,6 +1010,31 @@ class PlayerActivity : AppCompatActivity() {
     resumeFileKey = LibraryLogic.fileKey(mediaId, path.ifBlank { fallback })
   }
 
+  /**
+   * The library's own name for the playing file. mpv reports a SAF document id ("177")
+   * as `filename`, and seeding a subtitle search with that returns whatever the site
+   * has containing those digits, not the film that is playing.
+   */
+  private fun resolveLibraryName(mediaId: Long) {
+    if (mediaId == 0L) {
+      // Opened from the picker: no library name exists, so never inherit the previous film's.
+      viewModel.setSearchSeed(null)
+      return
+    }
+    lifecycleScope.launch(Dispatchers.IO) {
+      val name = runCatching {
+        contentResolver.query(
+          MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+          arrayOf(MediaStore.Video.Media.DISPLAY_NAME),
+          "${MediaStore.Video.Media._ID} = ?",
+          arrayOf(mediaId.toString()),
+          null,
+        )?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+      }.getOrNull()
+      if (!name.isNullOrBlank()) viewModel.setSearchSeed(name)
+    }
+  }
+
   private fun saveResumeState() {
     if (resumeFileKey.isBlank()) return
     val durationMs = ((viewModel.duration ?: 0).toLong()) * 1000L
@@ -1113,6 +1140,7 @@ class PlayerActivity : AppCompatActivity() {
     super.onNewIntent(intent)
 
     getPlayableUri(intent)?.let { MPVLib.command("loadfile", it) }
+    resolveLibraryName(intent.getLongExtra(EXTRA_MEDIA_ID, 0L))
     setIntent(intent)
   }
 

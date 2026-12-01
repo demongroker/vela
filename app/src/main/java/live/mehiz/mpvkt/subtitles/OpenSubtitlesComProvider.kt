@@ -28,13 +28,18 @@ class OpenSubtitlesComProvider(
     withContext(Dispatchers.IO) {
       val key = apiKey?.trim().orEmpty()
       if (key.isEmpty()) return@withContext SubtitleSearchResult.Failure(ProviderError.KeyMissing)
-      val reply = runCatching {
-        SubtitleHttp.get(searchUrl(query, language), headers(key))
-      }.getOrNull() ?: return@withContext SubtitleSearchResult.Failure(ProviderError.ProviderUnavailable)
-      if (!SubtitleLogic.isSuccess(reply.status)) {
-        return@withContext SubtitleSearchResult.Failure(SubtitleLogic.errorFor(reply.status))
+      val plan = SubtitleLogic.plan(query) ?: return@withContext SubtitleSearchResult.Found(emptyList())
+      for (candidate in SubtitleLogic.queries(query)) {
+        val reply = runCatching {
+          SubtitleHttp.get(searchUrl(candidate, language, plan), headers(key))
+        }.getOrNull() ?: return@withContext SubtitleSearchResult.Failure(ProviderError.ProviderUnavailable)
+        if (!SubtitleLogic.isSuccess(reply.status)) {
+          return@withContext SubtitleSearchResult.Failure(SubtitleLogic.errorFor(reply.status))
+        }
+        val hits = SubtitleLogic.rank(SubtitleLogic.parseComHits(reply.text()), candidate, plan.year)
+        if (hits.isNotEmpty()) return@withContext SubtitleSearchResult.Found(hits)
       }
-      SubtitleSearchResult.Found(SubtitleLogic.rank(SubtitleLogic.parseComHits(reply.text()), query))
+      SubtitleSearchResult.Found(emptyList())
     }
 
   override suspend fun download(hit: SubtitleHit): SubtitleFileResult = withContext(Dispatchers.IO) {
@@ -95,11 +100,41 @@ class OpenSubtitlesComProvider(
 
   private fun quote(value: String): String = JsonPrimitive(value).toString()
 
-  private fun searchUrl(query: String, language: String): String =
-    "$API/subtitles?query=${URLEncoder.encode(query, "UTF-8")}&languages=$language"
+  /**
+   * The documented search parameters, not a raw file name. `query` is the title
+   * alone; `year` / `season_number` + `episode_number` pin the exact release, and
+   * `type` tells the API which of the two it is looking at.
+   */
+  private fun searchUrl(query: String, language: String, plan: SubtitleLogic.MediaQuery): String {
+    val params = buildList {
+      add("query=" + URLEncoder.encode(query, "UTF-8"))
+      add("languages=" + shortLanguage(language))
+      if (plan.isEpisode) {
+        add("type=episode")
+        add("season_number=${plan.season}")
+        add("episode_number=${plan.episode}")
+      } else {
+        add("type=movie")
+        plan.year?.let { add("year=$it") }
+      }
+    }
+    return "$API/subtitles?" + params.joinToString("&")
+  }
+
+  /** The preferences store three-letter codes; this API wants two-letter ones. */
+  private fun shortLanguage(code: String): String = THREE_TO_TWO[code.lowercase()] ?: code.lowercase()
 
   private companion object {
     const val API = "https://api.opensubtitles.com/api/v1"
+
+    /** BCP-47 two-letter codes for the three-letter codes the preferences store. */
+    val THREE_TO_TWO = mapOf(
+      "eng" to "en", "ind" to "id", "may" to "ms", "msa" to "ms", "zho" to "zh", "chi" to "zh",
+      "jpn" to "ja", "kor" to "ko", "tha" to "th", "vie" to "vi", "tgl" to "tl", "fil" to "tl",
+      "mya" to "my", "ara" to "ar", "spa" to "es", "fre" to "fr", "fra" to "fr", "ger" to "de",
+      "deu" to "de", "rus" to "ru", "por" to "pt", "nld" to "nl", "dut" to "nl", "ita" to "it",
+      "tur" to "tr", "pol" to "pl", "hin" to "hi",
+    )
 
     /**
      * BuildConfig.VERSION_NAME keeps this honest: upstream APIs see the version that is

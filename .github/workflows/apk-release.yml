@@ -50,6 +50,8 @@ jobs:
         run: |
           chmod +x gradlew
           VERSION="${GITHUB_REF_NAME#v}"
+          # A branch name carries slashes ("fix/thing"); they cannot appear in a file name.
+          VERSION="${VERSION//\//-}"
           mkdir -p out
           # universal first (works on any ABI)
           ./gradlew --no-daemon testDebugUnitTest assembleRelease -x lint

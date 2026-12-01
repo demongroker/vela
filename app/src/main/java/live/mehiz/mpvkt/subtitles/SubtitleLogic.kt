@@ -180,8 +180,7 @@ object SubtitleLogic {
    */
   fun plan(mediaTitle: String): MediaQuery? {
     val cleaned = cleanName(mediaTitle)
-    if (cleaned.isBlank() || DOCUMENT_ID.matches(cleaned)) return null
-    val title = titleOf(cleaned)
+    val title = if (cleaned.isBlank() || DOCUMENT_ID.matches(cleaned)) "" else titleOf(cleaned)
     if (title.isBlank()) return null
     val (season, episode) = episodeOf(cleaned) ?: (null to null)
     return MediaQuery(

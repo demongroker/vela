@@ -1,7 +1,5 @@
 package live.mehiz.mpvkt.ui.player.controls
 
-import `is`.xyz.mpv.MPVLib
-import `is`.xyz.mpv.Utils
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.LocalActivity
@@ -99,6 +97,8 @@ import live.mehiz.mpvkt.ui.player.Sheets
 import live.mehiz.mpvkt.ui.theme.playerRippleConfiguration
 import live.mehiz.mpvkt.ui.theme.spacing
 import org.koin.compose.koinInject
+import `is`.xyz.mpv.MPVLib
+import `is`.xyz.mpv.Utils
 import kotlin.math.abs
 
 @Suppress("CompositionLocalAllowlist")

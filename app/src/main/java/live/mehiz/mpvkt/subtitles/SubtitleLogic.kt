@@ -32,6 +32,7 @@ object SubtitleLogic {
     Regex("""\.(mkv|mp4|m4v|avi|mov|webm|ts|m2ts|flv|wmv|mpg|mpeg|iso|strm)$""", RegexOption.IGNORE_CASE)
   private val SEPARATORS = Regex("""[._]+""")
   private val RELEASE_GROUP = Regex("""\[[^\]]*]""")
+
   /** "Movie (2019).mkv" keeps its year inside brackets unless they come off too. */
   private val BRACKETS = Regex("""[(){}]""")
   private val WHITESPACE = Regex("""\s+""")
@@ -128,13 +129,12 @@ object SubtitleLogic {
     val lower = token.lowercase().trim('-', '_', '.', ' ')
     // "x264-SPARKS", "DDP5.1-Atmos": the release group rides along on the tag.
     val head = lower.substringBefore('-')
-    return lower.isNotEmpty() && (
-      lower in QUALITY_TOKENS ||
-        RESOLUTION.matches(lower) || BIT_DEPTH.matches(lower) || CODEC.matches(lower) ||
-        AUDIO.containsMatchIn(lower) ||
-        (head != lower && head.isNotEmpty() &&
-          (head in QUALITY_TOKENS || RESOLUTION.matches(head) || CODEC.matches(head)))
-      )
+    val known = lower in QUALITY_TOKENS ||
+      RESOLUTION.matches(lower) || BIT_DEPTH.matches(lower) || CODEC.matches(lower) ||
+      AUDIO.containsMatchIn(lower)
+    val suffixed = head != lower && head.isNotEmpty() &&
+      (head in QUALITY_TOKENS || RESOLUTION.matches(head) || CODEC.matches(head))
+    return lower.isNotEmpty() && (known || suffixed)
   }
 
   private fun tokensOf(cleaned: String): List<String> = cleaned.split(' ').filter { it.isNotBlank() }

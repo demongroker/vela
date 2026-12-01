@@ -122,33 +122,20 @@ class OpenSubtitlesComProvider(
   }
 
   /** The preferences store three-letter codes; this API wants two-letter ones. */
-  private fun shortLanguage(code: String): String = when (val lower = code.lowercase()) {
-    "eng" -> "en"
-    "ind" -> "id"
-    "may", "msa" -> "ms"
-    "zho", "chi" -> "zh"
-    "jpn" -> "ja"
-    "kor" -> "ko"
-    "tha" -> "th"
-    "vie" -> "vi"
-    "tgl", "fil" -> "tl"
-    "mya" -> "my"
-    "ara" -> "ar"
-    "spa" -> "es"
-    "fre", "fra" -> "fr"
-    "ger", "deu" -> "de"
-    "rus" -> "ru"
-    "por" -> "pt"
-    "nld", "dut" -> "nl"
-    "ita" -> "it"
-    "tur" -> "tr"
-    "pol" -> "pl"
-    "hin" -> "hi"
-    else -> lower
-  }
+  private fun shortLanguage(code: String): String = THREE_TO_TWO[code.lowercase()] ?: code.lowercase()
 
   private companion object {
     const val API = "https://api.opensubtitles.com/api/v1"
+
+    /** BCP-47 two-letter codes for the three-letter codes the preferences store. */
+    val THREE_TO_TWO = mapOf(
+      "eng" to "en", "ind" to "id", "may" to "ms", "msa" to "ms", "zho" to "zh", "chi" to "zh",
+      "jpn" to "ja", "kor" to "ko", "tha" to "th", "vie" to "vi", "tgl" to "tl", "fil" to "tl",
+      "mya" to "my", "ara" to "ar", "spa" to "es", "fre" to "fr", "fra" to "fr", "ger" to "de",
+      "deu" to "de", "rus" to "ru", "por" to "pt", "nld" to "nl", "dut" to "nl", "ita" to "it",
+      "tur" to "tr", "pol" to "pl", "hin" to "hi",
+    )
+
     /**
      * BuildConfig.VERSION_NAME keeps this honest: upstream APIs see the version that is
      * actually running instead of a literal that goes stale every release.

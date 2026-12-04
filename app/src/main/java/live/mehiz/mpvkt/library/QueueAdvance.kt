@@ -40,10 +40,32 @@ object QueueAdvance {
     if (order.isEmpty()) return null
     if (failedKeys.size >= MAX_SKIPS) return null
     val index = indexOfCurrent(order, currentKey, currentUri, currentPath, currentName)
-    val start = if (index < 0) 0 else index + 1
-    val tail = order.drop(start).ifEmpty { if (loop) order else emptyList() }
+    val tail = if (index >= 0) {
+      // Known position: everything after it, wrapping only when looping. The wrap also
+      // drops the file already playing, so a one-item folder has nothing next.
+      order.drop(index + 1).ifEmpty {
+        if (loop) {
+          order.filterNot { isPlaying(it, currentKey, currentUri, currentPath, currentName) }
+        } else {
+          emptyList()
+        }
+      }
+    } else {
+      // The player could not identify the file it is playing. Starting at index 0
+      // used to hand back the file that was already on screen, which is why "next"
+      // restarted the current video. Skip anything that matches what is playing now.
+      // Nothing is "next" when the only entry is the file already playing.
+      order.filterNot { isPlaying(it, currentKey, currentUri, currentPath, currentName) }
+    }
     return tail.firstOrNull { it.fileKey !in failedKeys }
   }
+
+  /** Does [item] describe the file currently on screen, by any of the loose keys? */
+  private fun isPlaying(item: QueueItem, key: String, uri: String, path: String, name: String): Boolean =
+    (key.isNotBlank() && item.fileKey == key) ||
+      (uri.isNotBlank() && item.uri == uri) ||
+      (path.isNotBlank() && item.path == path) ||
+      (name.isNotBlank() && item.name == name)
 
   /**
    * The item before [currentKey], so the Previous button can mirror Next. Returns
@@ -66,7 +88,8 @@ object QueueAdvance {
       index == 0 -> if (loop) order.last() else null
       else -> order[index - 1]
     }
-    return target
+    // A one-item folder looping back to itself is a restart, not a step back.
+    return target?.takeUnless { isPlaying(it, currentKey, currentUri, currentPath, currentName) }
   }
 
   fun hasPrevious(

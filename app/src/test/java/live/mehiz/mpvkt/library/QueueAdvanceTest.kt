@@ -66,6 +66,36 @@ class QueueAdvanceTest {
   }
 
   @Test
+  fun aForeignKeyThatStillMatchesThePlayingFileAdvancesPastIt() {
+    // Regression: the player reported a descriptor key the queue did not know, but the
+    // name matched the file already on screen. Next used to hand that same file back,
+    // so the button restarted the video instead of advancing.
+    val films = queueOf("a.mkv", "b.mkv", "c.mkv")
+    val next = QueueAdvance.nextAfterEnd(
+      films, "foreign-key", "", "", "a.mkv", emptySet(), loop = false,
+    )
+    assertEquals("b.mkv", next?.name)
+  }
+
+  @Test
+  fun aSingleItemQueueHasNothingNext() {
+    val films = queueOf("a.mkv")
+    assertNull(QueueAdvance.nextAfterEnd(films, "foreign-key", "", "", "a.mkv", emptySet(), loop = false))
+    // Looping a one-item folder must not turn Next into a restart either.
+    assertNull(QueueAdvance.nextAfterEnd(films, "foreign-key", "", "", "a.mkv", emptySet(), loop = true))
+  }
+
+  @Test
+  fun loopingNeverHandsBackTheFileThatIsPlaying() {
+    val films = queueOf("a.mkv", "b.mkv")
+    // Last item, loop on: wrap to the other file, never the current one.
+    assertEquals("a.mkv", QueueAdvance.nextAfterEnd(films, films.items[1].fileKey, "", "", "", emptySet(), true)?.name)
+    // And Previous at the top of a one-item folder must not restart it either.
+    val single = queueOf("a.mkv")
+    assertNull(QueueAdvance.previous(single, single.items[0].fileKey, "", "", "", loop = true))
+  }
+
+  @Test
   fun aFailedNextItemIsSkipped() {
     val films = queueOf("a.mkv", "b.mkv", "c.mkv")
     val failed = setOf(films.items[1].fileKey)

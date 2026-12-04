@@ -1,3 +1,16 @@
+## 0.1.50
+
+### Fixed — the Next button restarted the current video
+
+- When the player could not identify the file it was playing inside the queue (its key
+  was a resolved descriptor while the queue stored a library path), Next started scanning
+  from the top of the folder and handed back the file already on screen — so the button
+  restarted playback instead of advancing.
+- Next now skips any queue entry that matches the file currently playing, by uri, path or
+  name. A one-item folder has nothing next, whether or not folder looping is on.
+- Two unit tests cover the regression; the old behaviour was enshrined by a test that
+  asserted an unrecognised file returns the first item.
+
 ## 0.1.49
 
 ### Changed

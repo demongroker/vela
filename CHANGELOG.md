@@ -1,3 +1,12 @@
+## 0.1.49
+
+### Changed
+
+- Launcher icon moved to the cosmic house palette: void base, indigo–violet nebula and a luminous
+  sail with a play notch. The vector launcher drawables were replaced with layered PNGs at every
+  density, plus a monochrome layer for Android 13 themed icons and round legacy mipmaps.
+  The notification small icon keeps its own silhouette drawable and is untouched.
+
 ## 0.1.36
 
 ### Fixed — blank first launch

@@ -70,6 +70,7 @@ import live.mehiz.mpvkt.library.MediaStoreLibraryRepository
 import live.mehiz.mpvkt.library.PlaybackQueue
 import live.mehiz.mpvkt.library.QueueAdvance
 import live.mehiz.mpvkt.library.QueueItem
+import live.mehiz.mpvkt.library.QueueLogic
 import live.mehiz.mpvkt.library.VolumeMemory
 import live.mehiz.mpvkt.preferences.AdvancedPreferences
 import live.mehiz.mpvkt.preferences.AudioPreferences
@@ -110,6 +111,14 @@ class PlayerActivity : AppCompatActivity() {
 
   /** Files that already failed to open in this session's auto-advance chain. */
   private val pendingFailedKeys = mutableSetOf<String>()
+
+  /**
+   * Position of the file on screen inside its queue. Set whenever a queue item is
+   * opened; Next/Previous use it instead of string matching, which drifts (a
+   * descriptor path, a title, a re-scanned key) and used to hand the playing file
+   * back so the buttons restarted the video.
+   */
+  private var currentQueueIndex = -1
 
   /** Incremented on every load attempt and on FILE_LOADED, so the timeout can tell. */
   private var loadToken = 0
@@ -721,6 +730,17 @@ class PlayerActivity : AppCompatActivity() {
   private fun setupQueue(intent: Intent) {
     queue = PlaybackQueue.fromJson(intent.getStringExtra(EXTRA_QUEUE))
       ?: queue?.copy()
+    // Record where the session starts inside the queue; Next/Previous step from here
+    // even when the player's title or path stops matching the library's.
+    queue?.let { q ->
+      currentQueueIndex = QueueAdvance.indexOfCurrent(
+        QueueLogic.ordered(q),
+        resumeFileKey,
+        intent.data?.toString().orEmpty(),
+        intent.getStringExtra(EXTRA_MEDIA_PATH).orEmpty(),
+        "",
+      )
+    }
   }
 
   private fun nextQueueItem(): QueueItem? = QueueAdvance.nextAfterEnd(
@@ -731,6 +751,7 @@ class PlayerActivity : AppCompatActivity() {
     currentName = currentNameString(),
     failedKeys = currentFailedKeys(),
     loop = playerPreferences.loopFolder.get(),
+    currentIndex = currentQueueIndex,
   )
 
   private fun hasPreviousItem(): Boolean = QueueAdvance.hasPrevious(
@@ -740,6 +761,7 @@ class PlayerActivity : AppCompatActivity() {
     currentPath = currentPathString(),
     currentName = currentNameString(),
     loop = playerPreferences.loopFolder.get(),
+    currentIndex = currentQueueIndex,
   )
 
   /** Mirrors playNextInQueue: steps back one item in the same queue. */
@@ -751,6 +773,7 @@ class PlayerActivity : AppCompatActivity() {
       currentPath = currentPathString(),
       currentName = currentNameString(),
       loop = playerPreferences.loopFolder.get(),
+      currentIndex = currentQueueIndex,
     )
     if (item == null) {
       Log.d(QUEUE_TAG, "no previous item (queue=${queue?.items?.size ?: 0})")
@@ -792,6 +815,7 @@ class PlayerActivity : AppCompatActivity() {
       currentName = currentNameString(),
       failedKeys = failedKeys,
       loop = playerPreferences.loopFolder.get(),
+      currentIndex = currentQueueIndex,
     )
     if (item != null) {
       openItemInPlace(item, "Next")
@@ -832,6 +856,9 @@ class PlayerActivity : AppCompatActivity() {
     queueVersion.value++
     fileName = item.name
     viewModel.setSearchSeed(item.name)
+    queue?.let { q ->
+      currentQueueIndex = QueueLogic.ordered(q).indexOfFirst { it.fileKey == item.fileKey }
+    }
     // The new file starts from the top (its own saved position is applied on load).
     MPVLib.setPropertyInt("time-pos", 0)
 
@@ -906,6 +933,7 @@ class PlayerActivity : AppCompatActivity() {
         currentName = currentNameString(),
         failedKeys = failedKeys,
         loop = playerPreferences.loopFolder.get(),
+        currentIndex = currentQueueIndex,
       )
       withContext(Dispatchers.Main) {
         if (item != null) {

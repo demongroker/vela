@@ -34,12 +34,21 @@ object QueueAdvance {
     currentName: String,
     failedKeys: Set<String>,
     loop: Boolean,
+    currentIndex: Int = -1,
   ): QueueItem? {
     if (queue == null) return null
     val order = QueueLogic.ordered(queue)
     if (order.isEmpty()) return null
     if (failedKeys.size >= MAX_SKIPS) return null
-    val index = indexOfCurrent(order, currentKey, currentUri, currentPath, currentName)
+    // A tracked position beats string matching: the player's idea of the current file
+    // (a descriptor path, a title, a re-scanned key) drifts from the library's, and a
+    // failed match used to hand the file already on screen back — "Next" then restarted
+    // the video. The session records the index when it opens a queue item.
+    val index = if (currentIndex in order.indices) {
+      currentIndex
+    } else {
+      indexOfCurrent(order, currentKey, currentUri, currentPath, currentName)
+    }
     val tail = if (index >= 0) {
       // Known position: everything after it, wrapping only when looping. The wrap also
       // drops the file already playing, so a one-item folder has nothing next.
@@ -78,11 +87,16 @@ object QueueAdvance {
     currentPath: String,
     currentName: String,
     loop: Boolean,
+    currentIndex: Int = -1,
   ): QueueItem? {
     if (queue == null) return null
     val order = QueueLogic.ordered(queue)
     if (order.isEmpty()) return null
-    val index = indexOfCurrent(order, currentKey, currentUri, currentPath, currentName)
+    val index = if (currentIndex in order.indices) {
+      currentIndex
+    } else {
+      indexOfCurrent(order, currentKey, currentUri, currentPath, currentName)
+    }
     val target = when {
       index < 0 -> null
       index == 0 -> if (loop) order.last() else null
@@ -99,7 +113,10 @@ object QueueAdvance {
     currentPath: String,
     currentName: String,
     loop: Boolean,
-  ): Boolean = previous(queue, currentKey, currentUri, currentPath, currentName, loop) != null
+    currentIndex: Int = -1,
+  ): Boolean = previous(
+    queue, currentKey, currentUri, currentPath, currentName, loop, currentIndex,
+  ) != null
 
   /** Builds a queue from a folder listing when the player was started without one. */
   fun queueFromFolder(

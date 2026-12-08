@@ -175,4 +175,43 @@ class QueueAdvanceTest {
     assertEquals(2, rebuilt?.items?.size)
     assertNull(QueueAdvance.queueFromFolder(emptyList(), "Films", shuffled = false, seed = 0))
   }
+
+  @Test
+  fun theTrackedIndexBeatsALostIdentity() {
+    // The player's key/uri/path/name stopped matching the library's (a descriptor
+    // path, a re-scan), but the session still knows which item is on screen.
+    val films = queueOf("a.mkv", "b.mkv", "c.mkv")
+    val next = QueueAdvance.nextAfterEnd(
+      films, "lost", "", "", "", emptySet(), false, currentIndex = 1,
+    )
+    assertEquals("c.mkv", next?.name)
+  }
+
+  @Test
+  fun theTrackedIndexNeverPointsBackAtTheFileOnScreen() {
+    val films = queueOf("a.mkv", "b.mkv")
+    // Index 0 is "a" — the file on screen when identity is lost entirely.
+    val next = QueueAdvance.nextAfterEnd(
+      films, "", "", "", "", emptySet(), false, currentIndex = 0,
+    )
+    assertEquals("b.mkv", next?.name)
+  }
+
+  @Test
+  fun anOutOfRangeIndexFallsBackToIdentityMatching() {
+    val films = queueOf("a.mkv", "b.mkv")
+    val next = QueueAdvance.nextAfterEnd(
+      films, "lost", "", "", "", emptySet(), false, currentIndex = 9,
+    )
+    assertEquals("a.mkv", next?.name)
+  }
+
+  @Test
+  fun previousUsesTheTrackedIndex() {
+    val films = queueOf("a.mkv", "b.mkv", "c.mkv")
+    val back = QueueAdvance.previous(
+      films, "lost", "", "", "", loop = false, currentIndex = 2,
+    )
+    assertEquals("b.mkv", back?.name)
+  }
 }

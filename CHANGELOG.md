@@ -1,3 +1,15 @@
+## 0.1.52
+
+### Fixed — Next still restarted the video on some files
+
+- The player now records which queue item it is showing the moment it opens it, and
+  Next/Previous step from that position instead of re-guessing the file by key, uri,
+  path or title. Those guesses still drift (descriptor paths, re-scans), and when one
+  failed the walk started at the top of the folder — handing the playing file straight
+  back, which looked like a restart from 00:00.
+- An unrecognised file with no recorded position still falls back to the old matching,
+  and the buttons still stop cleanly at the end of the folder.
+
 ## 0.1.51
 
 ### Changed — downloaded subtitles now land next to the video

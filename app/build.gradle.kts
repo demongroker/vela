@@ -21,8 +21,8 @@ android {
     applicationId = "app.vela.player"
     minSdk = 23
     targetSdk = 36
-    versionCode = 56
-    versionName = "0.1.52"
+    versionCode = 57
+    versionName = "0.1.53"
 
     vectorDrawables {
       useSupportLibrary = true

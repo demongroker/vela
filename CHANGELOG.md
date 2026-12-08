@@ -1,3 +1,14 @@
+## 0.1.53
+
+### Changed — a quieter, easier library
+
+- The search box no longer sits open across the top of the library. It is a search
+  button next to the title, and it opens (and focuses) the field only when you tap it,
+  with an ✕ to close. Folders start higher on the screen.
+- Folder rows are taller with a bigger cover and a larger name, and video cards are
+  wider — fewer mis-taps, easier to hit while walking.
+- Sorting stays one tap away, in the same top row.
+
 ## 0.1.52
 
 ### Fixed — Next still restarted the video on some files

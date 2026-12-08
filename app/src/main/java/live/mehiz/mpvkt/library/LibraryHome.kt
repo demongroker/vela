@@ -39,6 +39,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Search
@@ -65,9 +66,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -232,7 +236,7 @@ fun LibraryHome(
 
   Box(modifier = modifier.fillMaxSize()) {
     LazyVerticalGrid(
-      columns = GridCells.Adaptive(minSize = 160.dp),
+      columns = GridCells.Adaptive(minSize = 180.dp),
       contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 96.dp),
       horizontalArrangement = Arrangement.spacedBy(8.dp),
       verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -528,21 +532,50 @@ private fun LibrarySearchRow(
   onSortChange: (LibrarySort) -> Unit,
 ) {
   var sortMenu by remember { mutableStateOf(false) }
+  // The search box used to sit open across the top of the library, pushing folders down
+  // on a phone screen. It is now an icon until it is wanted.
+  var searchOpen by rememberSaveable { mutableStateOf(false) }
+  val focusRequester = remember { FocusRequester() }
+  val showField = searchOpen || query.isNotEmpty()
+
   Row(
-    modifier = Modifier.fillMaxWidth(),
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(4.dp),
   ) {
-    OutlinedTextField(
-      value = query,
-      onValueChange = onQueryChange,
-      singleLine = true,
-      leadingIcon = { Icon(Icons.Default.Search, null) },
-      label = { Text("Search folders and videos") },
-      modifier = Modifier.weight(1f),
-    )
+    if (showField) {
+      OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        singleLine = true,
+        leadingIcon = { Icon(Icons.Default.Search, null) },
+        placeholder = { Text("Search folders and videos") },
+        trailingIcon = {
+          IconButton(onClick = {
+            onQueryChange("")
+            searchOpen = false
+          }) {
+            Icon(Icons.Default.Close, contentDescription = "Close search")
+          }
+        },
+        modifier = Modifier.weight(1f).focusRequester(focusRequester),
+      )
+      LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    } else {
+      Text(
+        text = "Library",
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.weight(1f).padding(start = 8.dp),
+      )
+      IconButton(
+        onClick = { searchOpen = true },
+        modifier = Modifier.size(56.dp),
+      ) { Icon(Icons.Default.Search, contentDescription = "Search") }
+    }
     Box {
-      IconButton(onClick = { sortMenu = true }) { Icon(Icons.Default.Sort, null) }
+      IconButton(onClick = { sortMenu = true }, modifier = Modifier.size(56.dp)) {
+        Icon(Icons.Default.Sort, contentDescription = "Sort")
+      }
       DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
         LibrarySort.entries.forEach { option ->
           DropdownMenuItem(
@@ -577,12 +610,12 @@ private fun FolderHeader(
       .clip(RoundedCornerShape(12.dp))
       .background(MaterialTheme.colorScheme.surfaceContainerHigh)
       .combinedClickable(onClick = onToggle, onLongClick = { menu = true })
-      .padding(8.dp),
+      .padding(horizontal = 12.dp, vertical = 12.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(12.dp),
   ) {
     Box(
-      modifier = Modifier.size(56.dp).clip(RoundedCornerShape(8.dp)),
+      modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)),
       contentAlignment = Alignment.Center,
     ) {
       val bitmap = thumb
@@ -600,7 +633,7 @@ private fun FolderHeader(
     Column(modifier = Modifier.weight(1f)) {
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         if (folder.pinned) Icon(Icons.Default.PushPin, null, modifier = Modifier.size(14.dp))
-        Text(folder.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(folder.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
       }
       Text("${folder.count} videos", style = MaterialTheme.typography.bodySmall)
     }

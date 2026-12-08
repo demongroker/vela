@@ -204,6 +204,10 @@ class PlayerViewModel(
     searchSeed ?: MPVLib.getPropertyString("filename")?.takeIf { it.isNotBlank() }
       ?: MPVLib.getPropertyString("media-title").orEmpty()
 
+  /** Path of the playing file when it is a real local file a sidecar can sit beside. */
+  fun currentFilePath(): String? =
+    MPVLib.getPropertyString("path")?.takeIf { it.startsWith("/") }
+
   /** Default is the keyless endpoint; OpenSubtitles.com is used when the owner turns it on. */
   private fun subtitleProvider(): SubtitleProvider =
     if (subtitlesPreferences.useOpenSubtitlesCom.get()) {
@@ -224,7 +228,7 @@ class PlayerViewModel(
       is SubtitleFileResult.Failure -> SubtitleSaveResult.Failure(fetched.error)
       is SubtitleFileResult.Text -> {
         val file = withContext(Dispatchers.IO) {
-          SubtitleStore.save(activity, fetched.body, query, hit.language)
+          SubtitleStore.save(activity, fetched.body, query, hit.language, currentFilePath()?.let(::File))
         }
         if (file == null) {
           SubtitleSaveResult.Failure(ProviderError.ProviderUnavailable)

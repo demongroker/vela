@@ -1,3 +1,14 @@
+## 0.1.51
+
+### Changed — downloaded subtitles now land next to the video
+
+- A subtitle downloaded from inside the player is saved as `<video>.<lang>.srt`
+  beside the playing file, so Jellyfin and external players auto-match it
+  without any import step.
+- If the playing file is not local (a stream or a SAF document) or its folder
+  is not writable, the app-private `subtitles/` folder is used exactly as
+  before — the download never fails because the sidecar write was refused.
+
 ## 0.1.50
 
 ### Fixed — the Next button restarted the current video

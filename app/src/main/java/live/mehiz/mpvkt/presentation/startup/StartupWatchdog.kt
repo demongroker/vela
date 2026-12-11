@@ -28,7 +28,11 @@ object StartupWatchdog {
   const val CHANNEL_NAME = "Vela"
   const val SLOW_AFTER_MS = 5_000L
   const val MAIN_FROZEN_AFTER_MS = 5_000L
-  const val BLANK_CRASH_AFTER_MS = 6_000L
+  // Raised from 6s: a cold start right after an app update (dexopt/JIT, Room open, first
+  // Compose frame) can legitimately exceed 6s on a large library, which false-fired the
+  // blank-screen crash and (before the one-shot fix) bricked the app. 15s still catches a
+  // genuine hang but stops punishing a merely-slow first launch. markFirstFrame() cancels it.
+  const val BLANK_CRASH_AFTER_MS = 15_000L
   private const val NOTIFICATION_ID = 4711
   private val timer = Executors.newSingleThreadScheduledExecutor { r ->
     Thread(r, "vela-startup-watch").apply { isDaemon = true }

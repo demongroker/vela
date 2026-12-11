@@ -1,3 +1,18 @@
+## 0.1.54
+
+### Fixed — Vela could get stuck on the crash screen after one slow start
+
+- A cold start right after an update (dexopt, opening the library database, first frame)
+  could take longer than the 6-second blank-screen watchdog. That wrote a crash log, and
+  because nothing cleared it on a normal launch, **every later launch went straight back to
+  the crash screen** — the app looked permanently broken even though startup was fine.
+- The crash log is now shown **once**: the screen keeps the text in view (and a copy still
+  lands in Downloads), then clears the file, so the next launch starts the app normally.
+- The watchdog timeout is raised from 6 s to 15 s so a merely-slow first launch no longer
+  trips it. A real hang is still caught.
+- Note: if you are already stuck, one tap of **Retry** on the crash screen clears it the old
+  way — but this build makes that unnecessary.
+
 ## 0.1.53
 
 ### Changed — a quieter, easier library

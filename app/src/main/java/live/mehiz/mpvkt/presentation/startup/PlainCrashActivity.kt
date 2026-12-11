@@ -24,9 +24,17 @@ class PlainCrashActivity : Activity() {
     StartupWatchdog.markFirstFrame()
     StartupLog.step("crash screen shown")
     val pad = (16 * resources.displayMetrics.density).toInt()
+    // Read the crash log, then CLEAR it: the crash screen is a one-shot diagnostic. If we left
+    // crash-last.txt on disk, VelaLaunchActivity would route every future launch straight back
+    // here (hasCrash() == true forever) and the app could never start again until the user
+    // manually taps Retry. The log itself is not lost — CrashWriter also writes a copy to
+    // Downloads/mpvKt_logs.txt, and the text below is held in memory for this screen.
+    val crashText = runCatching {
+      CrashWriter.crashFile(this@PlainCrashActivity).readText()
+    }.getOrDefault("no crash file")
+    CrashWriter.clear(this)
     val body = TextView(this).apply {
-      text = "--- crash-last.txt ---\n" +
-        runCatching { CrashWriter.crashFile(this@PlainCrashActivity).readText() }.getOrDefault("no crash file") +
+      text = "--- crash-last.txt ---\n" + crashText +
         "\n\n--- startup-trace.txt ---\n" + StartupLog.text()
       textSize = 12f
       setTextColor(Color.parseColor("#E6EDF3"))

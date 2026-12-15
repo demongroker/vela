@@ -105,6 +105,7 @@ fun LibraryHome(
   onOpenUrl: () -> Unit,
   onOpenFile: () -> Unit,
   onBrowseFolder: () -> Unit,
+  onOpenSmb: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
@@ -339,6 +340,13 @@ fun LibraryHome(
           onClick = {
             menuOpen = false
             onBrowseFolder()
+          },
+        )
+        DropdownMenuItem(
+          text = { Text("Network (SMB)") },
+          onClick = {
+            menuOpen = false
+            onOpenSmb()
           },
         )
         if (lockedFolders.isNotEmpty()) {

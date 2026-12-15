@@ -21,8 +21,8 @@ android {
     applicationId = "app.vela.player"
     minSdk = 23
     targetSdk = 36
-    versionCode = 58
-    versionName = "0.1.54"
+    versionCode = 59
+    versionName = "0.1.55"
 
     vectorDrawables {
       useSupportLibrary = true
@@ -200,6 +200,7 @@ dependencies {
   implementation(libs.kotlinx.serialization.json)
   implementation(libs.truetype.parser)
   implementation(libs.fsaf)
+  implementation(libs.smbj)
 }
 
 detekt {

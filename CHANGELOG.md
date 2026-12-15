@@ -1,3 +1,15 @@
+## 0.1.55
+
+### Added — browse and play from SMB network shares
+
+- Library menu → **Network (SMB)**: point Vela at a Windows/Samba share (server, share
+  name, optional username) and browse its folders in the app. The password is stored in
+  encrypted storage (Android Keystore), never in plain preferences.
+- Folders open in place (`..` goes up); the list shows folders first, then video files
+  with sizes. Tapping a video downloads it to the app cache (with a progress bar) and
+  opens it in the player; files already in the cache open instantly.
+- Handy when the media sits on the OptiPlex and the share is reachable over Tailscale.
+
 ## 0.1.54
 
 ### Fixed — Vela could get stuck on the crash screen after one slow start

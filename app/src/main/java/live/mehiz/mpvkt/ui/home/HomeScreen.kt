@@ -259,6 +259,7 @@ object HomeScreen : Screen {
           onOpenUrl = { urlDialog = true },
           onOpenFile = { documentPicker.launch(arrayOf("*/*")) },
           onBrowseFolder = { directoryPicker.launch(null) },
+          onOpenSmb = { backstack.add(SmbBrowserScreen) },
         )
         update?.let { rel ->
           if (dismissedTag != rel.tag) {

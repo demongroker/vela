@@ -1,3 +1,12 @@
+## 0.1.57
+
+### Fixed — startup watchdog notification
+
+- **“Vela is still starting” no longer stays after the first frame.** The slow-start
+  notification now posts only if the first frame has not drawn yet, and `markFirstFrame()`
+  cancels any notification already shown. Previously it could stay in the shade after
+  playback had already started.
+
 ## 0.1.56
 
 ### Fixed — playback and subtitles polish

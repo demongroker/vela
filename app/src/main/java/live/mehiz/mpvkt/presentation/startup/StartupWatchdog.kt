@@ -22,6 +22,7 @@ import live.mehiz.mpvkt.MainActivity
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 
 object StartupWatchdog {
   const val CHANNEL_ID = "vela_startup"
@@ -39,9 +40,18 @@ object StartupWatchdog {
   }
   private val firstFrame = AtomicBoolean(false)
   private val armed = AtomicBoolean(false)
+  private val appContext = AtomicReference<Context?>(null)
 
   fun markFirstFrame() {
-    if (firstFrame.compareAndSet(false, true)) StartupLog.step("first frame drawn")
+    if (firstFrame.compareAndSet(false, true)) {
+      StartupLog.step("first frame drawn")
+      appContext.get()?.let { ctx ->
+        runCatching {
+          (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+            .cancel(NOTIFICATION_ID)
+        }
+      }
+    }
   }
 
   fun hasFirstFrame(): Boolean = firstFrame.get()
@@ -55,6 +65,7 @@ object StartupWatchdog {
   fun arm(context: Context) {
     if (!armed.compareAndSet(false, true)) return
     val app = context.applicationContext
+    appContext.set(app)
     val mainResponded = AtomicBoolean(false)
     Handler(Looper.getMainLooper()).post { mainResponded.set(true) }
 
@@ -65,7 +76,9 @@ object StartupWatchdog {
       }
     }, MAIN_FROZEN_AFTER_MS, TimeUnit.MILLISECONDS)
 
-    timer.schedule({ runCatching { notifySlow(app) } }, SLOW_AFTER_MS, TimeUnit.MILLISECONDS)
+    timer.schedule({
+      if (!hasFirstFrame()) runCatching { notifySlow(app) }
+    }, SLOW_AFTER_MS, TimeUnit.MILLISECONDS)
 
     timer.schedule({
       if (!hasFirstFrame()) {
@@ -78,6 +91,7 @@ object StartupWatchdog {
   }
 
   fun notifySlow(context: Context) {
+    if (hasFirstFrame()) return
     val ctx = context.applicationContext
     val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

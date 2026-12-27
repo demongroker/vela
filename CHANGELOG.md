@@ -1,3 +1,19 @@
+## 0.1.56
+
+### Fixed — playback and subtitles polish
+
+- **External subtitles auto-load from the Library.** Sidecar `.srt`/`.ass`/`.ssa`/`.vtt`/`.sub`
+  files with the same name are now found via MediaStore and added when playback starts
+  (the existing auto-load setting applies to the Library as well as the file picker).
+- **Chapters button label.** The bottom-bar chapter pill now reads **Chapters 00:00**
+  instead of showing only the time, and omits the bullet when a chapter has no name.
+- **Back no longer exits playback from an open sheet or panel.** Back now closes the
+  sheet/panel first; it only finishes playback when nothing is open.
+- **Landscape works without system auto-rotate.** Fixed-axis preferences (Sensor landscape /
+  Sensor portrait) now request landscape/portrait directly instead of a sensor mode that obeys
+  the system rotation lock, and the “Turn on auto-rotate” toast is gone.
+- Folder counts now read **1 video** / **2 videos** instead of “1 videos”.
+
 ## 0.1.55
 
 ### Added — browse and play from SMB network shares

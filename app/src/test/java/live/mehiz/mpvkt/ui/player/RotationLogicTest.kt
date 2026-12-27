@@ -10,13 +10,13 @@ import org.junit.Test
 class RotationLogicTest {
 
   @Test
-  fun autoModeHandsOrientationToTheSensors() {
+  fun sensorPreferencesForceTheirAxisWithoutTheSystemAutoRotateToggle() {
     assertEquals(
-      ActivityInfo.SCREEN_ORIENTATION_SENSOR,
+      ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE,
       RotationLogic.requestedOrientation(RotationMode.Auto, 0, PlayerOrientation.SensorLandscape),
     )
     assertEquals(
-      ActivityInfo.SCREEN_ORIENTATION_SENSOR,
+      ActivityInfo.SCREEN_ORIENTATION_PORTRAIT,
       RotationLogic.requestedOrientation(RotationMode.Auto, 0, PlayerOrientation.SensorPortrait),
     )
     assertEquals(
@@ -59,13 +59,13 @@ class RotationLogicTest {
 
   @Test
   fun pressingTheButtonChangesTheRequestedOrientationBothWays() {
-    val auto = RotationLogic.requestedOrientation(RotationMode.Auto, 0, PlayerOrientation.SensorLandscape)
+    val auto = RotationLogic.requestedOrientation(RotationMode.Auto, 0, PlayerOrientation.Free)
     val locked = RotationLogic.requestedOrientation(
       RotationMode.Auto.toggled(),
       RotationLogic.lockTo(Configuration.ORIENTATION_LANDSCAPE),
-      PlayerOrientation.SensorLandscape,
+      PlayerOrientation.Free,
     )
-    assertEquals(ActivityInfo.SCREEN_ORIENTATION_SENSOR, auto)
+    assertEquals(ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR, auto)
     assertEquals(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE, locked)
     assertFalse(RotationLogic.applied(auto, locked))
   }

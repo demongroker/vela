@@ -53,6 +53,7 @@ import live.mehiz.mpvkt.R
 import live.mehiz.mpvkt.library.LibraryHome
 import live.mehiz.mpvkt.library.playLibraryVideo
 import live.mehiz.mpvkt.preferences.AdvancedPreferences
+import live.mehiz.mpvkt.preferences.SubtitlesPreferences
 import live.mehiz.mpvkt.preferences.preference.collectAsState
 import live.mehiz.mpvkt.presentation.Screen
 import live.mehiz.mpvkt.ui.player.PlayerActivity
@@ -204,6 +205,7 @@ object HomeScreen : Screen {
     val context = LocalContext.current
     val backstack = LocalBackStack.current
     val advancedPreferences = koinInject<AdvancedPreferences>()
+    val subtitlesPreferences = koinInject<SubtitlesPreferences>()
     var update by remember { mutableStateOf<GhRelease?>(null) }
     var urlDialog by remember { mutableStateOf(false) }
 
@@ -255,7 +257,14 @@ object HomeScreen : Screen {
     ) { padding ->
       Box(modifier = Modifier.fillMaxSize().padding(padding)) {
         LibraryHome(
-          onPlayVideo = { video, queue -> playLibraryVideo(context, video, queue) },
+          onPlayVideo = { video, queue ->
+            playLibraryVideo(
+              context,
+              video,
+              queue,
+              autoLoadSubtitles = subtitlesPreferences.autoLoadExternal.get(),
+            )
+          },
           onOpenUrl = { urlDialog = true },
           onOpenFile = { documentPicker.launch(arrayOf("*/*")) },
           onBrowseFolder = { directoryPicker.launch(null) },

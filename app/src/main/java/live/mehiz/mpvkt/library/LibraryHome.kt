@@ -34,12 +34,12 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Search
@@ -70,12 +70,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -83,6 +84,7 @@ import androidx.core.net.toUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import live.mehiz.mpvkt.R
 import live.mehiz.mpvkt.preferences.preference.collectAsState
 import live.mehiz.mpvkt.ui.player.PlayerActivity
 import org.koin.compose.koinInject
@@ -643,7 +645,10 @@ private fun FolderHeader(
         if (folder.pinned) Icon(Icons.Default.PushPin, null, modifier = Modifier.size(14.dp))
         Text(folder.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
       }
-      Text("${folder.count} videos", style = MaterialTheme.typography.bodySmall)
+      Text(
+        pluralStringResource(R.plurals.plural_videos, folder.count, folder.count),
+        style = MaterialTheme.typography.bodySmall,
+      )
     }
     Icon(if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown, null)
     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
@@ -795,11 +800,17 @@ fun playLibraryVideo(
   context: Context,
   video: LibraryVideo,
   queue: PlaybackQueue? = null,
+  autoLoadSubtitles: Boolean = false,
 ) {
   val intent = Intent(Intent.ACTION_VIEW, video.uri.toUri())
   intent.setClass(context, PlayerActivity::class.java)
   intent.putExtra(PlayerActivity.EXTRA_MEDIA_ID, video.mediaId)
   intent.putExtra(PlayerActivity.EXTRA_MEDIA_PATH, video.path.ifBlank { video.uri })
   queue?.let { intent.putExtra(PlayerActivity.EXTRA_QUEUE, it.toJson()) }
+  if (autoLoadSubtitles && video.subtitleUris.isNotEmpty()) {
+    val subtitleUris = video.subtitleUris.map { it.toUri() }.toTypedArray()
+    intent.putExtra("subs", subtitleUris)
+    intent.putExtra("subs.enable", arrayOf(subtitleUris.first()))
+  }
   context.startActivity(intent)
 }

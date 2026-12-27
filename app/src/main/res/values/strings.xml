@@ -110,7 +110,7 @@
     <string name="pref_subtitles_fonts_dir">Fonts directory</string>
     <string name="pref_subtitles_preferred_language">Subtitle language(s) to be selected by default on a video with multiple subtitles, Two- or three-letter languages codes work. Multiple values can be delimited by comma.</string>
     <string name="pref_subtitles_autoload_title">Automatically load subtitles</string>
-    <string name="pref_subtitles_autoload_summary">Automatically load external subtitles with the same name. When there are multiple files, the first one is enabled by default. (Only valid when using the file picker)</string>
+    <string name="pref_subtitles_autoload_summary">Automatically load external subtitles with the same name, from the library or the file picker. When there are multiple files, the first one is enabled by default.</string>
 
     <string name="pref_audio">Audio</string>
     <string name="pref_audio_summary">Preferred languages, audio channels, pitch correction</string>
@@ -175,6 +175,7 @@
     <string name="player_sheets_track_title_w_lang" translatable="false">#%d: %s (%s)</string>
     <string name="player_sheets_track_title_wo_lang" translatable="false">#%d: %s</string>
     <string name="player_sheets_track_lang_wo_title" translatable="false">#%d: %s</string>
+    <string name="player_chapters_label">Chapters</string>
     <string name="player_sheets_chapter_title_substitute_audio">Audio #%d</string>
     <string name="player_sheets_chapter_title_substitute_subtitle">Subtitle #%d</string>
     <string name="player_sheets_subtitles_footer_secondary_sid_no_styles">Secondary subtitles will have no ASS/SSA Styling.</string>
@@ -302,6 +303,11 @@
     <string name="notification_stop">Stop</string>
     <string name="notification_forward">Forward</string>
     <string name="notification_rewind">Rewind</string>
+
+    <plurals name="plural_videos">
+        <item quantity="one">%1$d video</item>
+        <item quantity="other">%1$d videos</item>
+    </plurals>
 
     <plurals name="plural_items">
         <item quantity="one">%1$d item</item>

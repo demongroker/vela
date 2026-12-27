@@ -39,8 +39,10 @@ object RotationLogic {
     if (mode == RotationMode.Locked && lockedOrientation != UNSPECIFIED) return lockedOrientation
     return when (preference) {
       PlayerOrientation.Free -> ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
-      PlayerOrientation.SensorLandscape -> AUTO
-      PlayerOrientation.SensorPortrait -> AUTO
+      // Fixed axis modes must not depend on the system auto-rotate toggle, so
+      // request the axis directly instead of a lock-respecting SENSOR_* mode.
+      PlayerOrientation.SensorLandscape -> ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+      PlayerOrientation.SensorPortrait -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
       PlayerOrientation.Portrait -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
       PlayerOrientation.ReversePortrait -> ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT
       PlayerOrientation.Landscape -> ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE

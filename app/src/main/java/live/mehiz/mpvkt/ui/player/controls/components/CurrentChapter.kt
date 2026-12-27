@@ -24,12 +24,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.vivvvek.seeker.Segment
 import `is`.xyz.mpv.Utils
+import live.mehiz.mpvkt.R
 import live.mehiz.mpvkt.ui.theme.spacing
 
 @Composable
@@ -73,6 +75,14 @@ fun CurrentChapter(
           tint = MaterialTheme.colorScheme.onBackground
         )
         Text(
+          text = stringResource(R.string.player_chapters_label),
+          fontWeight = FontWeight.ExtraBold,
+          style = MaterialTheme.typography.bodyMedium,
+          maxLines = 1,
+          overflow = TextOverflow.Clip,
+          color = MaterialTheme.colorScheme.onBackground,
+        )
+        Text(
           text = Utils.prettyTime(currentChapter.start.toInt()),
           fontWeight = FontWeight.ExtraBold,
           style = MaterialTheme.typography.bodyMedium,
@@ -80,7 +90,7 @@ fun CurrentChapter(
           overflow = TextOverflow.Clip,
           color = MaterialTheme.colorScheme.tertiary,
         )
-        currentChapter.name.let {
+        if (currentChapter.name.isNotBlank()) {
           Text(
             text = Typography.bullet.toString(),
             textAlign = TextAlign.Center,
@@ -90,7 +100,7 @@ fun CurrentChapter(
             overflow = TextOverflow.Clip,
           )
           Text(
-            text = it,
+            text = currentChapter.name,
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 1,

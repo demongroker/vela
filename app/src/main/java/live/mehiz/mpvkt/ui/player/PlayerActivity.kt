@@ -304,10 +304,18 @@ class PlayerActivity : AppCompatActivity() {
 
   @SuppressLint("NewApi")
   override fun onBackPressed() {
+    // Back closes an open sheet or panel first; with auto-PiP off this used to fall
+    // through to super.onBackPressed() and finish playback instead.
+    if (viewModel.sheetShown.value != Sheets.None) {
+      viewModel.sheetShown.update { Sheets.None }
+      return
+    }
+    if (viewModel.panelShown.value != Panels.None) {
+      viewModel.panelShown.update { Panels.None }
+      return
+    }
     if (isPipSupported && viewModel.paused == false && playerPreferences.automaticallyEnterPip.get()) {
-      if (viewModel.sheetShown.value == Sheets.None && viewModel.panelShown.value == Panels.None) {
-        enterPictureInPictureMode()
-      }
+      enterPictureInPictureMode()
     } else {
       super.onBackPressed()
     }

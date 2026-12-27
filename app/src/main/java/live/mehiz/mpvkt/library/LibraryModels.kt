@@ -15,6 +15,8 @@ data class LibraryVideo(
   val positionMs: Long = 0,
   val lastPlayedAt: Long = 0,
   val completed: Boolean = false,
+  /** External subtitle files sitting beside this video, as MediaStore content URIs. */
+  val subtitleUris: List<String> = emptyList(),
 )
 
 /** A folder as the library shows it: name, item count, cover and its videos. */

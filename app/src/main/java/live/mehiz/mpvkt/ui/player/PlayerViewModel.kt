@@ -43,7 +43,9 @@ import live.mehiz.mpvkt.subtitles.LegacyOpenSubtitlesProvider
 import live.mehiz.mpvkt.subtitles.OpenSubtitlesComProvider
 import live.mehiz.mpvkt.subtitles.ProviderError
 import live.mehiz.mpvkt.subtitles.SubtitleFileResult
+import live.mehiz.mpvkt.subtitles.SubtitleHash
 import live.mehiz.mpvkt.subtitles.SubtitleHit
+import live.mehiz.mpvkt.subtitles.SubtitleLogic
 import live.mehiz.mpvkt.subtitles.SubtitleProvider
 import live.mehiz.mpvkt.subtitles.SubtitleSaveResult
 import live.mehiz.mpvkt.subtitles.SubtitleSearchResult
@@ -220,8 +222,15 @@ class PlayerViewModel(
       LegacyOpenSubtitlesProvider()
     }
 
-  suspend fun findSubtitles(query: String): SubtitleSearchResult =
-    subtitleProvider().search(query, subtitlesPreferences.downloadLanguage.get())
+  /**
+   * Searches with the film's identity, not just its name: a movie hash when the file is
+   * local (an exact release) and title/year so hits naming another film are discarded.
+   */
+  suspend fun findSubtitles(query: String): SubtitleSearchResult {
+    val hash = withContext(Dispatchers.IO) { SubtitleHash.of(currentFilePath()) }
+    val identity = SubtitleLogic.identityFor(query, hash)
+    return subtitleProvider().search(query, subtitlesPreferences.downloadLanguage.get(), identity)
+  }
 
   suspend fun saveSubtitle(hit: SubtitleHit, query: String): SubtitleSaveResult =
     when (val fetched = subtitleProvider().download(hit)) {

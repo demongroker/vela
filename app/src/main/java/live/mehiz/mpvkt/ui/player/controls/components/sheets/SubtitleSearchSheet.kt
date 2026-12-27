@@ -178,6 +178,7 @@ private fun SubtitleHitRow(hit: SubtitleHit, onClick: () -> Unit) {
     )
     Text(
       text = buildString {
+        if (hit.matchedBy == "moviehash") append("Exact match · ")
         append(SubtitleLogic.languageLabel(hit.language))
         append(" · ")
         append(String.format(Locale.US, "%,d", hit.downloads))

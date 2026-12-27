@@ -1,3 +1,18 @@
+## 0.1.58
+
+### Added — smarter subtitle search
+
+- **Exact-release subtitle match (movie hash).** For a local file Vela now computes the
+  OpenSubtitles movie hash (file size + the first and last 64 KiB) and asks the provider by
+  hash first, so a subtitle timed for exactly this release ranks above every name match and is
+  labelled **Exact match** in the results.
+- **Results naming another film are dropped.** Each provider hit carries the film it belongs
+  to (`MovieName` / `MovieYear`, `feature_details` on OpenSubtitles.com); a hit whose year is
+  more than ±1 away from the file's year, or whose name shares no title word with it, is
+  filtered out — a 2015 TV episode sharing a 2003 film's title no longer shows up.
+- Both providers use the same identity: title + episode marker / year queries, plus the
+  OpenSubtitles.com API's `moviehash` lookup when an API key is configured.
+
 ## 0.1.57
 
 ### Fixed — startup watchdog notification

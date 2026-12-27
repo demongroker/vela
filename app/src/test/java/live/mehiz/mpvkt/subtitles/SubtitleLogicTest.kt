@@ -232,4 +232,90 @@ class SubtitleLogicTest {
     assertEquals(0, SubtitleLogic.relevance("One.Piece.190.srt", "Sex and Zen III 1998"))
     assertEquals(0, SubtitleLogic.relevance("One.Piece.190.srt", "190"))
   }
+
+  @Test
+  fun identityTakesTheCleanTitleYearAndHash() {
+    val identity = SubtitleLogic.identityFor("Memories.of.Murder.2003.1080p.BluRay.mkv", "0123456789abcdef")
+    assertEquals("Memories of Murder", identity?.title)
+    assertEquals(2003, identity?.year)
+    assertEquals("0123456789abcdef", identity?.hash)
+    assertNull(SubtitleLogic.identityFor("1000000123.mkv"))
+  }
+
+  @Test
+  fun aHitNamingAnotherFilmIsDroppedFromTheResults() {
+    val identity = SubtitleLogic.identityFor("Memories.of.Murder.2003.1080p.mkv")!!
+    val otherFilm = SubtitleHit(
+      "1", "Memories.of.Murder.2015.S01E01.srt", "eng", "srt", 5000, 8.0, SubtitleLogic.PROVIDER_LEGACY, "u1",
+      year = null, movieName = "Memories of Murder", movieYear = 2015,
+    )
+    val rightFilm = SubtitleHit(
+      "2", "Memories.of.Murder.2003.srt", "eng", "srt", 50, 6.0, SubtitleLogic.PROVIDER_LEGACY, "u2",
+      year = "2003", movieName = "Memories of Murder", movieYear = 2003,
+    )
+    assertEquals(false, SubtitleLogic.belongsTo(otherFilm, identity))
+    assertEquals(true, SubtitleLogic.belongsTo(rightFilm, identity))
+    assertEquals(
+      listOf("Memories.of.Murder.2003.srt"),
+      SubtitleLogic.rank(listOf(otherFilm, rightFilm), "Memories of Murder 2003", "2003", identity).map { it.fileName },
+    )
+  }
+
+  @Test
+  fun aHitWithoutProviderMetadataFallsBackToItsFileName() {
+    val identity = SubtitleLogic.identityFor("Memories.of.Murder.2003.mkv")!!
+    val sameName = SubtitleHit("1", "Memories.of.Murder.srt", "eng", "srt", 5, 1.0, SubtitleLogic.PROVIDER_LEGACY, "u1")
+    val otherName = SubtitleHit("2", "Some.Other.Film.srt", "eng", "srt", 5, 1.0, SubtitleLogic.PROVIDER_LEGACY, "u2")
+    assertEquals(true, SubtitleLogic.belongsTo(sameName, identity))
+    assertEquals(false, SubtitleLogic.belongsTo(otherName, identity))
+    assertEquals(1, SubtitleLogic.rank(listOf(sameName, otherName), "Memories of Murder", "2003", identity).size)
+  }
+
+  @Test
+  fun aHashMatchRanksFirstAndSurvivesTheIdentityFilter() {
+    val identity = SubtitleLogic.identityFor("Dune.2021.1080p.mkv", "abc123")!!
+    val exact = SubtitleHit(
+      "1", "Some.Other.Release.srt", "eng", "srt", 3, 0.0, SubtitleLogic.PROVIDER_LEGACY, "u1", matchedBy = "moviehash",
+    )
+    val popular = SubtitleHit(
+      id = "2",
+      fileName = "Dune.2021.1080p.srt",
+      language = "eng",
+      format = "srt",
+      downloads = 900_000,
+      rating = 9.0,
+      providerId = SubtitleLogic.PROVIDER_LEGACY,
+      downloadRef = "u2",
+    )
+    assertEquals(
+      listOf("Some.Other.Release.srt", "Dune.2021.1080p.srt"),
+      SubtitleLogic.rank(listOf(popular, exact), "Dune 2021", "2021", identity).map { it.fileName },
+    )
+  }
+
+  @Test
+  fun parsedHitsCarryTheFilmIdentityAndHashMarker() {
+    val legacyJson = """[{"SubFileName":"a.srt","SubLanguageID":"eng","SubFormat":"srt",
+      "MovieName":"Memories of Murder","MovieYear":"2003","MatchedBy":"moviehash",
+      "SubDownloadLink":"https://dl.example/a.gz","IDSubtitleFile":"11"}]"""
+    val legacy = SubtitleLogic.parseHits(legacyJson).single()
+    assertEquals("Memories of Murder", legacy.movieName)
+    assertEquals(2003, legacy.movieYear)
+    assertEquals("moviehash", legacy.matchedBy)
+
+    val comJson = """{"data":[{"attributes":{"language":"en","release":"a.srt",
+      "moviehash_match":true,"files":[{"file_id":1}],
+      "feature_details":{"movie_name":"Memories of Murder","year":2003}}}]}"""
+    val com = SubtitleLogic.parseComHits(comJson).single()
+    assertEquals("Memories of Murder", com.movieName)
+    assertEquals(2003, com.movieYear)
+    assertEquals("moviehash", com.matchedBy)
+  }
+
+  @Test
+  fun identityQueriesTryTheYearFirstThenTheBareTitle() {
+    val identity = SubtitleIdentity("Memories of Murder", 2003, null)
+    assertEquals(listOf("Memories of Murder 2003", "Memories of Murder"), SubtitleLogic.identityQueries(identity))
+    assertEquals(listOf("Dune"), SubtitleLogic.identityQueries(SubtitleIdentity("Dune", null, null)))
+  }
 }

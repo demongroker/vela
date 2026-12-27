@@ -15,6 +15,17 @@ enum class ProviderError {
   KeyMissing,
 }
 
+/**
+ * What the player knows about the film that is running, used to reject subtitles
+ * belonging to a different film. [hash] is the OpenSubtitles movie hash when the
+ * file is local, which is the only identifier that proves an exact match.
+ */
+data class SubtitleIdentity(
+  val title: String,
+  val year: Int?,
+  val hash: String?,
+)
+
 /** One subtitle file offered by a provider. */
 data class SubtitleHit(
   val id: String,
@@ -28,6 +39,11 @@ data class SubtitleHit(
   val downloadRef: String,
   /** Release year the provider reported, when it reports one. Used to tell remakes apart. */
   val year: String? = null,
+  /** The film this subtitle belongs to, as stated by the provider — null when it does not say. */
+  val movieName: String? = null,
+  val movieYear: Int? = null,
+  /** "moviehash" for a byte-exact match, "fulltext" for a word match. */
+  val matchedBy: String? = null,
 )
 
 sealed interface SubtitleSearchResult {
@@ -69,7 +85,11 @@ sealed interface SubtitleSearchState {
 interface SubtitleProvider {
   val id: String
 
-  suspend fun search(query: String, language: String): SubtitleSearchResult
+  suspend fun search(
+    query: String,
+    language: String,
+    identity: SubtitleIdentity? = null,
+  ): SubtitleSearchResult
 
   suspend fun download(hit: SubtitleHit): SubtitleFileResult
 }

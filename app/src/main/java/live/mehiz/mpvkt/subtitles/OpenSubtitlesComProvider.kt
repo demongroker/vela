@@ -24,11 +24,25 @@ class OpenSubtitlesComProvider(
   @Volatile
   private var token: String? = null
 
-  override suspend fun search(query: String, language: String): SubtitleSearchResult =
+  override suspend fun search(
+    query: String,
+    language: String,
+    identity: SubtitleIdentity?,
+  ): SubtitleSearchResult =
     withContext(Dispatchers.IO) {
       val key = apiKey?.trim().orEmpty()
       if (key.isEmpty()) return@withContext SubtitleSearchResult.Failure(ProviderError.KeyMissing)
       val plan = SubtitleLogic.plan(query) ?: return@withContext SubtitleSearchResult.Found(emptyList())
+      // 1. Exact release: the API accepts a movie hash, and those hits are timed for this file.
+      identity?.hash?.let { hash ->
+        val hashReply = runCatching { SubtitleHttp.get(hashUrl(hash, language), headers(key)) }.getOrNull()
+        if (hashReply != null && SubtitleLogic.isSuccess(hashReply.status)) {
+          val exact = SubtitleLogic.rank(SubtitleLogic.parseComHits(hashReply.text()), identity.title, null, identity)
+            .map { it.copy(matchedBy = "moviehash") }
+          if (exact.isNotEmpty()) return@withContext SubtitleSearchResult.Found(exact)
+        }
+      }
+      // 2. Title + episode/year, then the bare title — filtered by film identity.
       for (candidate in SubtitleLogic.queries(query)) {
         val reply = runCatching {
           SubtitleHttp.get(searchUrl(candidate, language, plan), headers(key))
@@ -36,7 +50,7 @@ class OpenSubtitlesComProvider(
         if (!SubtitleLogic.isSuccess(reply.status)) {
           return@withContext SubtitleSearchResult.Failure(SubtitleLogic.errorFor(reply.status))
         }
-        val hits = SubtitleLogic.rank(SubtitleLogic.parseComHits(reply.text()), candidate, plan.year)
+        val hits = SubtitleLogic.rank(SubtitleLogic.parseComHits(reply.text()), candidate, plan.year, identity)
         if (hits.isNotEmpty()) return@withContext SubtitleSearchResult.Found(hits)
       }
       SubtitleSearchResult.Found(emptyList())
@@ -120,6 +134,10 @@ class OpenSubtitlesComProvider(
     }
     return "$API/subtitles?" + params.joinToString("&")
   }
+
+  /** Movie-hash lookup: the API's only exact-release search, no title needed. */
+  private fun hashUrl(hash: String, language: String): String =
+    "$API/subtitles?moviehash=$hash&languages=" + shortLanguage(language)
 
   /** The preferences store three-letter codes; this API wants two-letter ones. */
   private fun shortLanguage(code: String): String = THREE_TO_TWO[code.lowercase()] ?: code.lowercase()

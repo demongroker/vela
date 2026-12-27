@@ -51,6 +51,12 @@ object SubtitleLogic {
   /** A four-digit year, never part of a longer number. */
   private val YEAR = Regex("""(?<!\d)(19\d{2}|20\d{2})(?!\d)""")
 
+  /** Words that carry no film identity, so they never count as a match on their own. */
+  private val STOPWORDS = setOf(
+    "the", "a", "an", "of", "and", "or", "to", "in", "on", "for", "with", "at", "by",
+    "de", "la", "le", "el", "der", "die", "das",
+  )
+
   /** A SAF document id, which names nothing: 1000000123. */
   private val DOCUMENT_ID = Regex("""\d{7,}""")
 
@@ -214,6 +220,53 @@ object SubtitleLogic {
   }
 
   /**
+   * What the running file is, taken from its name: the film title without release
+   * noise, the year when the name carries one, and the movie hash when we have it.
+   */
+  fun identityFor(mediaTitle: String, hash: String? = null): SubtitleIdentity? {
+    val plan = plan(mediaTitle) ?: return null
+    return SubtitleIdentity(title = plan.title, year = plan.year?.toIntOrNull(), hash = hash)
+  }
+
+  /** Meaningful words of a name: no quality tags, no release groups, no year, no stopwords. */
+  fun titleTokens(value: String): List<String> =
+    cleanName(value).lowercase().split(' ')
+      .filter { it.isNotBlank() && it !in QUALITY_TOKENS && !it.all(Char::isDigit) && it !in STOPWORDS }
+
+  /**
+   * Whether a hit may belong to [identity]: null when the provider said nothing,
+   * true when it matches, false when it provably does not. A false is what keeps a
+   * 2015 TV episode out of a 2003 film's results.
+   */
+  fun belongsTo(hit: SubtitleHit, identity: SubtitleIdentity): Boolean? {
+    val hashMatch = identity.hash != null && hit.matchedBy == "moviehash"
+    val hitYear = hit.movieYear ?: hit.year?.toIntOrNull()
+    val yearConflict = hitYear != null && identity.year != null && kotlin.math.abs(hitYear - identity.year) > 1
+    val wanted = titleTokens(identity.title).toSet()
+    val claimed = titleTokens(hit.movieName ?: "").toSet() + titleTokens(hit.fileName).toSet()
+    return when {
+      hashMatch -> true
+      yearConflict -> false
+      wanted.isEmpty() || claimed.isEmpty() -> null
+      else -> wanted.any { it in claimed }
+    }
+  }
+
+  /** How many identity words the hit's own film name shares — higher is a closer film. */
+  fun identityOverlap(hit: SubtitleHit, identity: SubtitleIdentity): Int {
+    val wanted = titleTokens(identity.title).toSet()
+    val claimed = titleTokens(hit.movieName ?: "").toSet()
+    return wanted.count { it in claimed }
+  }
+
+  /** Title-first queries: "memories of murder 2003", then the bare title. */
+  fun identityQueries(identity: SubtitleIdentity): List<String> =
+    listOfNotNull(
+      listOfNotNull(identity.title, identity.year?.toString()).joinToString(" "),
+      identity.title,
+    ).filter { it.isNotBlank() }.distinct()
+
+  /**
    * One place that decides what HTTP means, so both providers report the same
    * [ProviderError] for the same situation.
    */
@@ -256,6 +309,9 @@ object SubtitleLogic {
         providerId = PROVIDER_COM,
         downloadRef = fileId,
         year = details?.text("year"),
+        movieName = details?.text("movie_name"),
+        movieYear = details?.int("year")?.takeIf { it > 0 },
+        matchedBy = attributes.text("moviehash_match")?.let { if (it == "true") "moviehash" else null },
       )
     }
   }
@@ -282,19 +338,29 @@ object SubtitleLogic {
   }
 
   /**
-   * Best first: how well the name matches the query, then whether the hit carries
-   * the year that was searched for (remakes share a title, never a year), then real
-   * .srt files, then rating, then popularity.
+   * Best first: an exact movie hash, then hits that name this film, then the year
+   * that was searched for (remakes share a title, never a year), then name relevance,
+   * then real .srt files, rating and popularity. Hits that provably belong to another
+   * film are dropped — that is the wrong-movie fix.
    */
-  fun rank(hits: List<SubtitleHit>, query: String = "", year: String? = null): List<SubtitleHit> =
-    hits.sortedWith(
-      compareByDescending<SubtitleHit> { relevance(it.fileName, query) }
-        .thenByDescending { year != null && it.year == year }
+  fun rank(
+    hits: List<SubtitleHit>,
+    query: String = "",
+    year: String? = null,
+    identity: SubtitleIdentity? = null,
+  ): List<SubtitleHit> {
+    val kept = if (identity == null) hits else hits.filter { belongsTo(it, identity) != false }
+    return kept.sortedWith(
+      compareByDescending<SubtitleHit> { it.matchedBy == "moviehash" }
+        .thenByDescending { if (identity == null) 0 else identityOverlap(it, identity) }
+        .thenByDescending { relevance(it.fileName, query) }
+        .thenByDescending { year != null && (it.year == year || it.movieYear?.toString() == year) }
         .thenByDescending { it.format.equals(SRT, ignoreCase = true) }
         .thenByDescending { it.rating }
         .thenByDescending { it.downloads }
         .thenBy { it.fileName.lowercase() },
     ).take(MAX_RESULTS)
+  }
 
   /** A downloaded file is only usable when it actually contains subtitle cues. */
   fun looksLikeSubtitle(body: String): Boolean = CUE.containsMatchIn(body)
@@ -314,6 +380,9 @@ object SubtitleLogic {
       providerId = PROVIDER_LEGACY,
       downloadRef = url,
       year = text("MovieYear"),
+      movieName = text("MovieName"),
+      movieYear = text("MovieYear")?.toIntOrNull(),
+      matchedBy = text("MatchedBy"),
     )
   }
 

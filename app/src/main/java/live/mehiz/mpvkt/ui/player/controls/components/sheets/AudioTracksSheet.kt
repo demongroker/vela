@@ -36,15 +36,18 @@ fun AudioTracksSheet(
     tracks,
     onDismissRequest = onDismissRequest,
     header = {
-      AddTrackRow(
-        stringResource(R.string.player_sheets_add_ext_audio),
-        onAddAudioTrack,
-        actions = {
-          IconButton(onClick = onOpenDelayPanel) {
-            Icon(Icons.Default.MoreTime, null)
+      androidx.compose.foundation.layout.Column {
+        AddTrackRow(
+          stringResource(R.string.player_sheets_add_ext_audio),
+          onAddAudioTrack,
+          actions = {
+            IconButton(onClick = onOpenDelayPanel) {
+              Icon(Icons.Default.MoreTime, null)
+            }
           }
-        }
-      )
+        )
+        AudioQuickControls()
+      }
     },
     track = {
       AudioTrackRow(

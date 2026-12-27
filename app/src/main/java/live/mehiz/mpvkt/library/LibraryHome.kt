@@ -801,6 +801,7 @@ fun playLibraryVideo(
   video: LibraryVideo,
   queue: PlaybackQueue? = null,
   autoLoadSubtitles: Boolean = false,
+  preferredSubtitleLanguages: String = "",
 ) {
   val intent = Intent(Intent.ACTION_VIEW, video.uri.toUri())
   intent.setClass(context, PlayerActivity::class.java)
@@ -808,7 +809,10 @@ fun playLibraryVideo(
   intent.putExtra(PlayerActivity.EXTRA_MEDIA_PATH, video.path.ifBlank { video.uri })
   queue?.let { intent.putExtra(PlayerActivity.EXTRA_QUEUE, it.toJson()) }
   if (autoLoadSubtitles && video.subtitleUris.isNotEmpty()) {
-    val subtitleUris = video.subtitleUris.map { it.toUri() }.toTypedArray()
+    val subtitleUris = orderSubtitleUrisByLanguage(
+      video.subtitleUris.map { it.toUri() },
+      preferredSubtitleLanguages,
+    ).toTypedArray()
     intent.putExtra("subs", subtitleUris)
     intent.putExtra("subs.enable", arrayOf(subtitleUris.first()))
   }

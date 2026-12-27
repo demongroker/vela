@@ -173,12 +173,19 @@ class MPVView(context: Context, attributes: AttributeSet) : BaseMPVView(context,
     MPVLib.setOptionString("alang", audioPreferences.preferredLanguages.get())
     MPVLib.setOptionString("audio-delay", (audioPreferences.defaultAudioDelay.get() / 1000.0).toString())
     MPVLib.setOptionString("audio-pitch-correction", audioPreferences.audioPitchCorrection.get().toString())
+    MPVLib.setOptionString(
+      "audio-spdif",
+      if (audioPreferences.audioPassthrough.get()) "ac3,eac3,dts,dts-hd,truehd" else "",
+    )
     MPVLib.setOptionString("volume-max", (audioPreferences.volumeBoostCap.get() + 100).toString())
   }
 
   // Setup
   private fun setupSubtitlesOptions() {
-    MPVLib.setOptionString("slang", subtitlesPreferences.preferredLanguages.get())
+    MPVLib.setOptionString(
+      "slang",
+      subtitlesPreferences.preferredLanguages.get().ifBlank { "en,eng,english" },
+    )
 
     MPVLib.setOptionString("sub-fonts-dir", context.cacheDir.path + "/fonts/")
     MPVLib.setOptionString("sub-delay", (subtitlesPreferences.defaultSubDelay.get() / 1000.0).toString())

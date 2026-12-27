@@ -857,6 +857,9 @@ class PlayerActivity : AppCompatActivity() {
 
     // Adopt the new file's identity first, so resume, delete and rotation point at it.
     intent.data = uriString.toUri()
+    // The previous file's sidecar subtitles must never be re-added to the next file.
+    intent.removeExtra("subs")
+    intent.removeExtra("subs.enable")
     intent.putExtra(EXTRA_MEDIA_ID, item.mediaId)
     intent.putExtra(EXTRA_MEDIA_PATH, item.path.ifBlank { uriString })
     queue?.let { intent.putExtra(EXTRA_QUEUE, it.toJson()) }

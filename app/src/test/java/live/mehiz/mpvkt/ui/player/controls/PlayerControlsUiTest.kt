@@ -22,9 +22,10 @@ class PlayerControlsUiTest {
   }
 
   @Test
-  fun skipButtonsAreOffByDefaultAndFollowThePreference() {
-    assertFalse(PlayerControlVisibility.showSkipButtons(preference = false))
-    assertTrue(PlayerControlVisibility.showSkipButtons(preference = true))
+  fun skipButtonsFollowThePreferenceAndAppearForSingleFiles() {
+    assertFalse(PlayerControlVisibility.showSkipButtons(preference = false, hasPrevious = true, hasNext = true))
+    assertTrue(PlayerControlVisibility.showSkipButtons(preference = true, hasPrevious = true, hasNext = true))
+    assertTrue(PlayerControlVisibility.showSkipButtons(preference = false, hasPrevious = false, hasNext = false))
   }
 
   @Test

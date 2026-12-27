@@ -30,7 +30,15 @@ object MoreSheetLayout {
 
 /** Which optional buttons the player shows, as one place a test can read. */
 object PlayerControlVisibility {
-  fun showSkipButtons(preference: Boolean): Boolean = preference
+  /**
+   * Skip ±10 s follows the preference, and also appears automatically when there is
+   * no previous/next file to show — otherwise a single-file folder has no seek buttons.
+   */
+  fun showSkipButtons(
+    preference: Boolean,
+    hasPrevious: Boolean = false,
+    hasNext: Boolean = false,
+  ): Boolean = preference || (!hasPrevious && !hasNext)
 
   fun showPrevious(hasPreviousInQueue: Boolean): Boolean = hasPreviousInQueue
 

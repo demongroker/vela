@@ -24,7 +24,7 @@ class PlayerPreferences(
   val loopFolder = preferenceStore.getBoolean("player_loop_folder", false)
 
   /** Show the ±10 s skip buttons beside Play in the centre row. */
-  val showSkipButtons = preferenceStore.getBoolean("player_show_skip_buttons", false)
+  val showSkipButtons = preferenceStore.getBoolean("player_show_skip_buttons", true)
   val invertDuration = preferenceStore.getBoolean("invert_duration")
   val drawOverDisplayCutout = preferenceStore.getBoolean("draw_over_cutout", true)
 

@@ -392,7 +392,7 @@ fun PlayerControls(
                   title = PlayerControlLabels.PREVIOUS_FILE,
                 )
               }
-              if (PlayerControlVisibility.showSkipButtons(showSkipButtons)) {
+              if (PlayerControlVisibility.showSkipButtons(showSkipButtons, hasPrevious, hasNext)) {
                 ControlsButton(
                   Icons.Default.Replay10,
                   onClick = { viewModel.seekRelative(-10) },
@@ -442,7 +442,7 @@ fun PlayerControls(
               )
             }
             if (controlsShown && !areControlsLocked) {
-              if (PlayerControlVisibility.showSkipButtons(showSkipButtons)) {
+              if (PlayerControlVisibility.showSkipButtons(showSkipButtons, hasPrevious, hasNext)) {
                 ControlsButton(
                   Icons.Default.Forward10,
                   onClick = { viewModel.seekRelative(10) },

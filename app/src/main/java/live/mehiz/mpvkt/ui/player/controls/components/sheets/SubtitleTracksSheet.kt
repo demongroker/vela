@@ -59,6 +59,7 @@ fun SubtitlesSheet(
           "Download subtitles (OpenSubtitles)",
           onOpenSubtitleSearch,
         )
+        SubtitleQuickControls()
       }
     },
     track = { track ->

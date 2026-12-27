@@ -1,3 +1,23 @@
+## 0.1.59
+
+### Added — faster subtitle and audio fixes
+
+- **Subtitle delay and style right in the subtitle sheet.** Quick buttons for delay
+  ±0.1 s / ±0.5 s (with reset), font size A−/A+, Bold and Italic now sit inside the
+  sheet, so an out-of-sync subtitle is fixed without opening Settings.
+- **Audio delay shortcut and passthrough.** The audio sheet has ±0.1 s delay buttons
+  plus an HDMI passthrough toggle (AC3, EAC3, DTS, DTS-HD, TrueHD); passthrough also
+  has a switch in Audio settings and persists between sessions.
+- **Preferred subtitle language is automatic.** Sidecar subtitles are picked by the
+  preferred-language list (English by default when unset), mpv's selection language
+  defaults to English, and the previous file's sidecar subtitles are no longer
+  re-added to the next file in a queue.
+
+### Fixed — single-file playback controls
+
+- **±10 s skip buttons now show by default**, and still appear when a folder has no
+  previous/next file, so single-file playback always has usable seek buttons.
+
 ## 0.1.58
 
 ### Added — smarter subtitle search

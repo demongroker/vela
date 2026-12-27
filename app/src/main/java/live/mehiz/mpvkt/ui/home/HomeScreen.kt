@@ -263,6 +263,7 @@ object HomeScreen : Screen {
               video,
               queue,
               autoLoadSubtitles = subtitlesPreferences.autoLoadExternal.get(),
+              preferredSubtitleLanguages = subtitlesPreferences.preferredLanguages.get(),
             )
           },
           onOpenUrl = { urlDialog = true },

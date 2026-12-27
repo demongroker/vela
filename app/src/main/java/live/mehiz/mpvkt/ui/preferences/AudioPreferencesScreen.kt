@@ -90,6 +90,13 @@ object AudioPreferencesScreen : Screen {
             title = { Text(stringResource(R.string.pref_audio_pitch_correction_title)) },
             summary = { Text(stringResource(R.string.pref_audio_pitch_correction_summary)) },
           )
+          val audioPassthrough by preferences.audioPassthrough.collectAsState()
+          SwitchPreference(
+            value = audioPassthrough,
+            onValueChange = { preferences.audioPassthrough.set(it) },
+            title = { Text("Audio passthrough") },
+            summary = { Text("Send AC3, EAC3, DTS and TrueHD untouched (HDMI/AVR output only)") },
+          )
           val audioChannel by preferences.audioChannels.collectAsState()
           ListPreference(
             value = audioChannel,
